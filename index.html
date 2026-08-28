@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0e12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Panel Studio">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>iCOOL Panel Studio — بناء التابلوهات ورسم المخططات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0e12;--panel:#141a21;--line:#27323d;--txt:#e6edf3;--dim:#8fa1b3;
+ --red:#ff4131;--grn:#2bf59b;--blu:#3b82f6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:15px}
+.mono{font-family:'JetBrains Mono',monospace;direction:ltr}
+header{position:sticky;top:0;z-index:40;background:linear-gradient(180deg,#10161d,#0b0e12);
+ border-bottom:1px solid var(--line);padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top,0))}
+.hrow{display:flex;align-items:center;gap:10px}
+.brand{font-weight:700;font-size:16px;line-height:1.1}
+.brand small{display:block;color:var(--dim);font-weight:400;font-size:11px}
+.seg{margin-inline-start:auto;background:#05070a;border:1px solid #222c36;border-radius:8px;padding:5px 9px;display:flex;gap:11px}
+.seg div{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;direction:ltr;line-height:1}
+.seg .v{color:var(--red);text-shadow:0 0 8px #ff41314d}.seg .a{color:var(--grn);text-shadow:0 0 8px #2bf59b4d}
+.seg span{display:block;font-size:8px;color:#4d5b69;text-align:center;margin-top:3px;letter-spacing:1px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:#0e131a;border-bottom:1px solid var(--line);scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;background:#171f28;border:1px solid #24303c;color:var(--dim);padding:8px 12px;border-radius:8px;font-family:inherit;font-size:13px;font-weight:500}
+nav button.on{background:var(--red);border-color:var(--red);color:#fff}
+nav button b{font-family:'JetBrains Mono',monospace;opacity:.6;margin-inline-end:5px;font-size:11px}
+main{padding:14px 12px 90px;max-width:1100px;margin:auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 4px;font-size:15px;font-weight:600}
+.card p.h{margin:0 0 12px;color:var(--dim);font-size:12.5px;line-height:1.7}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--red);color:#fff;border:none;
+ border-radius:9px;padding:12px 16px;font-family:inherit;font-size:14px;font-weight:600;width:100%;margin-top:8px}
+.btn.ghost{background:#1d2731;color:var(--txt);border:1px solid #2c3945}
+.btn.ok{background:#12805a}.btn:disabled{opacity:.45}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{display:block;font-size:12px;color:var(--dim);margin:10px 0 4px}
+input,select,textarea{width:100%;background:#0d1218;border:1px solid #2a3541;color:var(--txt);border-radius:8px;padding:11px;font-family:inherit;font-size:14px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--red);outline-offset:1px}
+.tpl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.tpl button{background:#101821;border:1px solid #26313c;color:var(--txt);border-radius:10px;padding:12px 10px;
+ font-family:inherit;font-size:12.5px;text-align:right;line-height:1.5}
+.tpl button b{display:block;font-size:13px;margin-bottom:2px}
+.tpl button s{display:block;text-decoration:none;color:var(--dim);font-size:11px}
+.drop{border:2px dashed #33414f;border-radius:12px;padding:22px 14px;text-align:center;color:var(--dim);font-size:13px}
+.drop img{max-width:100%;border-radius:8px;margin-top:10px}
+.progress{height:5px;background:#1d2731;border-radius:3px;overflow:hidden;margin:10px 0}
+.progress i{display:block;height:100%;background:var(--grn);transition:.3s}
+.pill{display:inline-block;background:#1d2731;border:1px solid #2c3945;border-radius:20px;padding:4px 10px;font-size:11.5px;color:var(--dim)}
+.chip{display:flex;align-items:center;gap:8px;background:#101821;border:1px solid #26313c;border-radius:9px;padding:9px 10px;margin-bottom:6px;font-size:12.5px}
+.chip .sw{width:11px;height:26px;border-radius:2px;flex:0 0 auto;border:1px solid #0006}
+.chip button{margin-inline-start:auto;background:#1d2731;border:1px solid #2c3945;color:var(--dim);border-radius:6px;padding:5px 9px;font-family:inherit;font-size:11px}
+.scroll{overflow-x:auto;background:#f6f8fa;border-radius:10px;padding:6px;-webkit-overflow-scrolling:touch}
+.scroll svg{display:block}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{border:1px solid #2a3541;padding:7px 8px;text-align:right}
+th{background:#1b232c;color:var(--dim);font-weight:600;font-size:11.5px}
+.warn{background:#2a1a12;border:1px solid #5a3418;color:#ffbf87;padding:10px;border-radius:9px;font-size:12.5px;line-height:1.7;margin-bottom:8px}
+.ok{background:#0f2418;border:1px solid #1d5c3d;color:#7ee2b0;padding:10px;border-radius:9px;font-size:12.5px;line-height:1.7;margin-bottom:8px}
+.spin{width:18px;height:18px;border:2px solid #fff5;border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.lbl{display:inline-block;background:#fff;color:#000;border:1px solid #999;padding:5px 3px;margin:3px;text-align:center;border-radius:2px;vertical-align:top}
+.lbl b{display:block;font-family:'JetBrains Mono',monospace;font-size:12px}
+.lbl s{display:block;text-decoration:none;font-size:9.5px;color:#333;line-height:1.3}
+#sheet{position:fixed;inset-inline:0;bottom:0;z-index:60;background:#141a21;border-top:1px solid #2c3945;
+ border-radius:16px 16px 0 0;padding:14px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0));
+ max-height:80vh;overflow:auto;transform:translateY(106%);transition:transform .25s;box-shadow:0 -12px 40px #0009}
+#sheet.on{transform:none}
+#sheet h3{margin:0;font-size:15px;display:flex;align-items:center;gap:8px}
+#sheet .x{margin-inline-start:auto;background:#1d2731;border:1px solid #2c3945;color:var(--dim);
+ border-radius:8px;padding:6px 12px;font-family:inherit;font-size:13px}
+.mv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.mv button{background:#101821;border:1px solid #2c3945;color:var(--txt);border-radius:8px;padding:11px 4px;
+ font-family:inherit;font-size:13px;font-weight:600}
+.mv button:active{background:var(--red);border-color:var(--red)}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.tools button{background:#1d2731;border:1px solid #2c3945;color:var(--txt);border-radius:8px;
+ padding:10px;font-family:inherit;font-size:12.5px}
+.tools button.act{background:#12805a;border-color:#12805a;color:#fff}
+.scroll.grab{touch-action:none}
+.hint{color:var(--dim);font-size:11.5px;margin-top:8px;line-height:1.6}
+/* تحكم التكبير */
+.zoomer{display:flex;gap:6px;margin:0 0 8px}
+.zoomer button{flex:1;background:#1d2731;border:1px solid #2c3945;color:var(--txt);border-radius:8px;
+ padding:9px;font-family:inherit;font-size:13px;font-weight:600}
+.zoomer button:active{background:var(--red);border-color:var(--red)}
+/* تحسينات الهاتف */
+@media (max-width:440px){
+ main{padding:12px 10px 92px}
+ .card{padding:12px;border-radius:11px}
+ .card h2{font-size:14.5px}
+ nav button{padding:9px 11px;font-size:12.5px}
+ input,select,textarea{font-size:16px;padding:12px}
+ .tpl{grid-template-columns:1fr}
+ .mv button{padding:13px 4px}
+ .brand{font-size:15px}.brand small{font-size:10px}
+ .seg div{font-size:13px}
+ #sheet{max-height:82vh}
+}
+@media print{header,nav,.noprint{display:none!important}body{background:#fff;color:#000}
+ main{padding:0;max-width:none}.card{border:none;background:#fff;color:#000;page-break-inside:avoid}
+ .scroll{overflow:visible;background:#fff}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="hrow">
+  <div class="brand">iCOOL Panel Studio
+    <small>من صورة أو وصف → تابلو مرسوم بالكامل</small></div>
+  <div class="seg">
+    <div><div class="v" id="segV">---</div><span>VOLT</span></div>
+    <div><div class="a" id="segA">--</div><span>DEV</span></div></div>
+</div></header>
+<nav id="nav"></nav>
+<main>
+
+<!-- 0 المصدر -->
+<section class="view on" id="v0">
+  <div class="card">
+    <h2>ابنِ التابلو من وصف مكتوب</h2>
+    <p class="h">اكتب مكوّنات اللوحة بلغتك، والمنصة تحوّلها إلى تابلو كامل: قطع، تسلسل تغذية، ورسومات.</p>
+    <textarea id="desc" rows="5" placeholder="مثال: تابلو طاقة شمسية فيه مدخل كهرباء دولة مع مانعة صواعق وحامي جهد، مدخل مولّد مثله، خرج إنفرتر Deye 8kW مع مانعة، قاطع مجموعات ألواح PV مع مانعة DC، جهاز إطفاء تلقائي، وهاوسين: الأول انفرتر/طوارئ والثاني دولة/مولّد"></textarea>
+    <button class="btn" id="btnDesc">حوّل الوصف إلى تابلو</button>
+    <button class="btn ghost" id="btnAi">تحسين بالذكاء الاصطناعي (يحتاج اتصالاً)</button>
+  </div>
+
+  <div class="card">
+    <h2>مزوّد الذكاء الاصطناعي</h2>
+    <p class="h">اختياري تماماً — تحويل الوصف يعمل بلا إنترنت. المفتاح يُحفظ في جهازك فقط ولا يُرسل لأي طرف آخر.</p>
+    <div class="row2">
+      <div><label>المزوّد</label><select id="aiProv">
+        <option value="none">بدون (محلي فقط)</option>
+        <option value="openai">ChatGPT — OpenAI</option>
+        <option value="claude">Claude — Anthropic</option>
+        <option value="proxy">خادم المشروع /api/ai</option></select></div>
+      <div><label>الموديل</label><input id="aiModel" class="mono" value="gpt-4o"></div>
+    </div>
+    <label>مفتاح API</label><input id="aiKey" type="password" class="mono" placeholder="sk-...">
+    <button class="btn ghost" id="aiSave">حفظ الإعدادات</button>
+    <p class="hint">مفتاح OpenAI من platform.openai.com — منفصل عن اشتراك ChatGPT Plus ويحتاج رصيداً خاصاً.</p>
+  </div>
+
+  <div class="card">
+    <h2>أو ابدأ من قالب جاهز</h2>
+    <p class="h">قوالب مبنية على ممارسات التنفيذ، تعدّلها بعدها كما تشاء.</p>
+    <div class="tpl" id="tpls"></div>
+  </div>
+
+  <div class="card">
+    <h2>أو اقرأ من صورة التابلو</h2>
+    <div class="drop" id="drop"><div id="dropTxt">اضغط لالتقاط صورة أو اختيارها</div><img id="prev" style="display:none"></div>
+    <input type="file" id="file" accept="image/*" style="display:none">
+    <button class="btn ghost" id="btnScan" disabled>اقرأ القطع من الصورة</button>
+  </div>
+
+  <div class="card">
+    <h2>بيانات اللوحة</h2>
+    <div class="row2">
+      <div><label>اسم اللوحة</label><input id="mName" value="لوحة طاقة شمسية هجينة"></div>
+      <div><label>الموقع</label><input id="mSite" value="النبطية - لبنان"></div>
+    </div>
+    <div class="row2">
+      <div><label>نوع اللوحة</label><select id="mType">
+        <option value="solar">طاقة شمسية / هجين</option><option value="dist">توزيع</option>
+        <option value="control">تحكم ومحركات</option><option value="ats">تحويل مصادر ATS</option>
+        <option value="pump">مضخات</option><option value="hvac">تكييف HVAC</option>
+        <option value="combiner">تجميع PV</option></select></div>
+      <div><label>النظام</label><select id="mSys">
+        <option value="1">أحادي 230V</option><option value="3">ثلاثي 400V</option></select></div>
+    </div>
+    <div class="row2">
+      <div><label>التيار الرئيسي (A)</label><input id="mMain" class="mono" value="63"></div>
+      <div><label>مقاومة التأريض</label><input id="mEarth" class="mono" value="&lt; 10 Ω"></div>
+    </div>
+    <div class="row2">
+      <div><label>عدد الصفوف</label><input id="mRows" class="mono" value="3"></div>
+      <div><label>وحدات لكل صف</label><input id="mMods" class="mono" value="12"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 1 المعالج -->
+<section class="view" id="v1">
+  <div class="card" id="wizEmpty"><h2>لا توجد قطع بعد</h2>
+    <p class="h">ارجع للخطوة الأولى واختر قالباً أو اكتب وصفاً أو اقرأ صورة.</p></div>
+  <div class="card" id="wizBox" style="display:none">
+    <div style="display:flex;align-items:center;gap:8px">
+      <h2 style="margin:0">القطعة <span class="mono" id="wIdx">1/1</span></h2>
+      <span class="pill" id="wTag" style="margin-inline-start:auto">Q1</span></div>
+    <div class="progress"><i id="wBar"></i></div>
+    <label>المجموعة</label><select id="fGrp"></select>
+    <label>نوع القطعة</label><select id="fCat"></select>
+    <div class="row2">
+      <div><label>الماركة</label><select id="fBrand"></select></div>
+      <div><label>السلسلة / الموديل</label><select id="fSeries"></select></div>
+    </div>
+    <div class="row2">
+      <div><label>عدد الأقطاب</label><select id="fPoles">
+        <option value="1">1P</option><option value="2">2P / 1P+N</option>
+        <option value="3">3P</option><option value="4">4P / 3P+N</option></select></div>
+      <div><label>التيار المقنن (A)</label><input id="fAmp" class="mono" inputmode="numeric"></div>
+    </div>
+    <div class="row2" id="gCurve">
+      <div><label>منحنى القطع</label><select id="fCurve">
+        <option value="">—</option><option>B</option><option selected>C</option><option>D</option></select></div>
+      <div><label>قدرة القطع (kA)</label><input id="fKa" class="mono" value="6"></div>
+    </div>
+    <div id="gRcd" style="display:none"><label>حساسية التسرب IΔn</label><select id="fMa">
+      <option value="10">10 mA</option><option value="30" selected>30 mA</option>
+      <option value="100">100 mA</option><option value="300">300 mA</option></select></div>
+    <div id="gSpd" style="display:none" class="row2">
+      <div><label>Uc / Up</label><input id="fUc" class="mono" value="275V / 1.5kV"></div>
+      <div><label>Imax / In</label><input id="fImax" class="mono" value="40kA / 20kA"></div>
+    </div>
+    <div id="gCo" style="display:none"><label>مواضع مفتاح التحويل</label><input id="fPosLbl" value="1-0-2">
+      <p class="h" style="margin:6px 0 0">اختر مصدرين أدناه: الموضع 1 والموضع 2.</p></div>
+
+    <label>الوظيفة / الحمل أو الوصف</label><input id="fLoad">
+    <div class="row2">
+      <div><label>مصدر التغذية 1</label><select id="fSrc1"></select></div>
+      <div><label>مصدر التغذية 2 (اختياري)</label><select id="fSrc2"></select></div>
+    </div>
+    <div class="row2">
+      <div><label>الصف</label><select id="fRow"></select></div>
+      <div><label>الموقع في الصف</label><input id="fPos" class="mono" inputmode="numeric" value="1"></div>
+    </div>
+    <div class="row2">
+      <div><label>عرض (وحدات 18mm)</label><input id="fMw" class="mono" inputmode="numeric"></div>
+      <div><label>ملاحظات</label><input id="fNote"></div>
+    </div>
+    <div class="row2" style="margin-top:12px">
+      <button class="btn ghost" id="wPrev">السابق</button>
+      <button class="btn" id="wNext">التالي</button></div>
+    <button class="btn ok" id="wDone">ارسم كل المخططات</button>
+    <div class="row2">
+      <button class="btn ghost" id="wAdd">إضافة قطعة</button>
+      <button class="btn ghost" id="wDel">حذف القطعة</button></div>
+  </div>
+  <div class="card" id="listBox" style="display:none"><h2>قائمة القطع</h2><div id="chips"></div></div>
+</section>
+
+<!-- 2 تحديد على الصورة -->
+<section class="view" id="vImg">
+  <div class="card">
+    <h2>تحديد القطع على الصورة</h2>
+    <p class="h">ارفع صورة اللوحة، ثم اضغط على موضع كل قطعة لتعريفها أو ربطها بقطعة موجودة.</p>
+    <div class="tools">
+      <button id="mkNew" class="act">وضع: إضافة قطعة جديدة</button>
+      <button id="mkLink">وضع: ربط قطعة موجودة</button>
+    </div>
+    <div id="linkBox" style="display:none"><label>القطعة المراد ربطها</label><select id="mkSel"></select></div>
+    <div id="imgWrap" style="position:relative;margin-top:10px;border-radius:10px;overflow:hidden;background:#0d1218">
+      <img id="mkImg" style="width:100%;display:block" alt="">
+      <div id="marks" style="position:absolute;inset:0"></div>
+    </div>
+    <button class="btn ghost" id="mkPick">اختيار صورة اللوحة</button>
+    <p class="hint">النقاط المرقّمة تطابق وسوم القطع. اضغط أي نقطة لفتح محرّر القطعة.</p>
+  </div>
+</section>
+
+<!-- 3 واجهة -->
+<section class="view" id="v2"><div class="card">
+  <h2>واجهة التابلو</h2><p class="h">بمقياس وحدة DIN 17.5mm. الأجهزة الخارجية (ألواح، إنفرتر، محرك) لا تظهر هنا.</p>
+  <div class="tools noprint">
+    <button id="tGrab">تفعيل السحب بالإصبع</button>
+    <button id="tAuto">ترتيب تلقائي للصفوف</button>
+  </div>
+  <p class="hint noprint">اضغط أي قطعة لتعديلها أو نقلها. الأحمر المتقطّع = تداخل في المواقع.</p>
+  <div class="scroll" id="faceOut"></div>
+  <button class="btn ghost noprint" onclick="dl('faceOut','panel-face')">تنزيل SVG</button>
+  <button class="btn ghost noprint" onclick="print()">طباعة / PDF</button></div></section>
+
+<!-- 3 SLD -->
+<section class="view" id="v3"><div class="card">
+  <h2>المخطط الأحادي الخطي</h2><p class="h">شجرة التغذية كاملة برموز IEC 60617، مع المصادر المتعددة لمفاتيح التحويل.</p>
+  <div class="scroll" id="sldOut"></div>
+  <button class="btn ghost noprint" onclick="dl('sldOut','single-line')">تنزيل SVG</button>
+  <button class="btn ghost noprint" onclick="print()">طباعة / PDF</button></div></section>
+
+<!-- 4 Wiring -->
+<section class="view" id="v4"><div class="card">
+  <h2>مخطط التوصيل</h2><p class="h">قضبان L/N/PE بألوان IEC 60446 وأرقام الأطراف.</p>
+  <div class="scroll" id="wireOut"></div>
+  <button class="btn ghost noprint" onclick="dl('wireOut','wiring')">تنزيل SVG</button>
+  <button class="btn ghost noprint" onclick="print()">طباعة / PDF</button></div></section>
+
+<!-- 6 Shop -->
+<section class="view" id="vShop"><div class="card">
+  <h2>مخطط الشوب — الترابط الفعلي</h2>
+  <p class="h">وضعية القطع الحقيقية داخل اللوحة مع مسارات الأسلاك بينها وبين المصادر والمداخل، وأرقام الموصلات ومقاطعها.</p>
+  <div class="scroll" id="shopOut"></div>
+  <button class="btn ghost noprint" onclick="dl('shopOut','shop-drawing')">تنزيل SVG</button>
+  <button class="btn ok noprint" id="btnDxf">تصدير DXF للأوتوكاد</button>
+  <button class="btn ghost noprint" onclick="print()">طباعة / PDF</button></div></section>
+
+<!-- 7 Ladder -->
+<section class="view" id="v5"><div class="card">
+  <h2>دارة التحكم — مخطط سلّمي</h2>
+  <p class="h">اختر الدارة المطلوبة، فتُرسم بالرموز القياسية مع أرقام الأطراف وتُضاف قطعها إلى جدول الكميات.</p>
+  <label>الدارة</label><select id="ladSel"></select>
+  <button class="btn ghost" id="ladGo">ارسم الدارة</button>
+  <div class="scroll" id="ladOut" style="margin-top:10px"></div>
+  <button class="btn ghost noprint" onclick="dl('ladOut','control-circuit')">تنزيل SVG</button></div></section>
+
+<!-- 6 قوائم -->
+<section class="view" id="v6">
+  <div class="card"><h2>ملصقات الأجهزة</h2><div id="lblOut" style="background:#fff;padding:8px;border-radius:8px"></div></div>
+  <div class="card"><h2>جدول الأجهزة</h2><div style="overflow-x:auto"><table id="tblOut"></table></div></div>
+  <div class="card"><h2>جدول الكميات BOQ</h2><div style="overflow-x:auto"><table id="boqOut"></table></div>
+    <button class="btn ghost noprint" onclick="print()">طباعة / PDF</button></div>
+</section>
+
+<!-- 7 فحص -->
+<section class="view" id="v7">
+  <div class="card"><h2>الفحص الهندسي</h2><div id="chkOut"></div></div>
+  <div class="card noprint"><h2>المشروع</h2>
+    <button class="btn ghost" id="btnSave">حفظ في الجهاز</button>
+    <button class="btn ghost" id="btnLoad">فتح مشروع محفوظ</button>
+    <button class="btn ghost" id="btnJson">تصدير JSON</button>
+    <div id="saveMsg" style="margin-top:8px"></div></div>
+</section>
+</main>
+
+<div id="toast" style="position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:80;
+ background:#1d2731;border:1px solid #3a4a58;color:#e6edf3;padding:11px 16px;border-radius:10px;
+ font-size:13px;max-width:88%;text-align:center;opacity:0;transition:.25s;pointer-events:none"></div>
+
+<div id="sheet">
+  <h3><span class="mono" id="shTag">Q1</span><span id="shCat">—</span>
+    <button class="x" id="shClose">إغلاق</button></h3>
+  <div class="mv">
+    <button data-mv="up">▲ صف أعلى</button><button data-mv="down">▼ صف أسفل</button>
+    <button data-mv="left">◀ يسار</button><button data-mv="right">يمين ▶</button>
+  </div>
+  <div class="row2">
+    <div><label>المجموعة</label><select id="shGrp"></select></div>
+    <div><label>النوع</label><select id="shCatSel"></select></div>
+  </div>
+  <div class="row2">
+    <div><label>الماركة</label><select id="shBrand"></select></div>
+    <div><label>السلسلة</label><select id="shSeries"></select></div>
+  </div>
+  <div class="row2">
+    <div><label>الأقطاب</label><select id="shPoles">
+      <option value="1">1P</option><option value="2">2P</option>
+      <option value="3">3P</option><option value="4">4P</option></select></div>
+    <div><label>التيار (A)</label><input id="shAmp" class="mono" inputmode="numeric"></div>
+  </div>
+  <div class="row2">
+    <div><label>الصف</label><select id="shRow"></select></div>
+    <div><label>الموقع</label><input id="shPos" class="mono" inputmode="numeric"></div>
+  </div>
+  <div class="row2">
+    <div><label>العرض (وحدات)</label><input id="shMw" class="mono" inputmode="numeric"></div>
+    <div><label>الوظيفة</label><input id="shLoad"></div>
+  </div>
+  <div class="tools">
+    <button id="shUnlink">فك الارتباط بالصورة</button>
+    <button id="shDup">نسخ القطعة</button>
+    <button id="shDel">حذف القطعة</button>
+  </div>
+  <button class="btn ok" id="shApply">حفظ وإعادة الرسم</button>
+</div>
+
+<script>
+/* ============ 1. تصنيف القطع ============ */
+const G={pw:'حماية وقدرة',dc:'تيار مستمر و PV',ctl:'تحكم وأتمتة',hmi:'واجهة وإشارة',aux:'ملحقات اللوحة',ext:'أجهزة خارجية'};
+const CATS={
+ isolator:{g:'pw',ar:'مفتاح عزل رئيسي',c:'#3a4552',t:'QS',mw:d=>d.poles},
+ mcb:{g:'pw',ar:'قاطع مصغر MCB',c:'#2f6fed',t:'Q',mw:d=>d.poles},
+ mccb:{g:'pw',ar:'قاطع مصبوب MCCB',c:'#161c24',t:'Q',mw:d=>d.poles*1.5},
+ rcbo:{g:'pw',ar:'قاطع تفاضلي RCBO',c:'#1147b8',t:'FQ',mw:d=>d.poles},
+ rccb:{g:'pw',ar:'مفتاح تفاضلي RCCB',c:'#0e7c66',t:'F',mw:d=>d.poles},
+ fuse:{g:'pw',ar:'قاعدة فيوز',c:'#8a6a1e',t:'FU',mw:()=>1},
+ spd:{g:'pw',ar:'مانعة صواعق AC',c:'#eef2f6',t:'SPD',mw:d=>d.poles},
+ vprot:{g:'pw',ar:'حامي جهد وتيار',c:'#101010',t:'VP',mw:()=>2},
+ changeover:{g:'pw',ar:'مفتاح تحويل (هاوس)',c:'#5b4a2a',t:'SA',mw:d=>Math.max(3,d.poles)},
+ ats:{g:'pw',ar:'مبدّل مصادر آلي ATS',c:'#8a5a12',t:'QT',mw:()=>6},
+ meter:{g:'pw',ar:'عداد / أميتر',c:'#0d141c',t:'PM',mw:()=>4},
+ ct:{g:'pw',ar:'محول تيار CT',c:'#243040',t:'TA',mw:()=>2},
+ dcbreaker:{g:'dc',ar:'قاطع DC',c:'#2c9c6a',t:'QD',mw:d=>d.poles},
+ dcfuse:{g:'dc',ar:'فيوز PV / DC',c:'#7e8a97',t:'FP',mw:()=>1},
+ dcspd:{g:'dc',ar:'مانعة صواعق DC',c:'#d7e6dd',t:'SPDC',mw:d=>d.poles},
+ contactor:{g:'ctl',ar:'كونتاكتور',c:'#1e2731',t:'KM',mw:()=>3},
+ overload:{g:'ctl',ar:'أوفرلود حراري',c:'#2b2118',t:'F',mw:()=>3},
+ relay:{g:'ctl',ar:'ريلاي مساعد',c:'#4a3b6b',t:'K',mw:()=>1},
+ timer:{g:'ctl',ar:'تايمر',c:'#3d3357',t:'KT',mw:()=>1},
+ phaserelay:{g:'ctl',ar:'مراقب أطوار',c:'#22303d',t:'KP',mw:()=>1},
+ plc:{g:'ctl',ar:'PLC',c:'#1b3a2e',t:'A',mw:()=>6},
+ vfd:{g:'ctl',ar:'مغيّر تردد VFD',c:'#33404d',t:'U',mw:()=>6},
+ softstarter:{g:'ctl',ar:'مشغّل ناعم',c:'#2d3944',t:'US',mw:()=>5},
+ psu:{g:'ctl',ar:'مغذّي 24VDC',c:'#233042',t:'G',mw:()=>3},
+ thermostat:{g:'ctl',ar:'ثرموستات',c:'#2a3b46',t:'BT',mw:()=>1},
+ pushbutton:{g:'hmi',ar:'زر ضغط',c:'#1a222b',t:'S',mw:()=>1},
+ selector:{g:'hmi',ar:'مفتاح اختيار',c:'#1a222b',t:'S',mw:()=>1},
+ estop:{g:'hmi',ar:'زر طوارئ',c:'#b3261e',t:'S',mw:()=>1},
+ pilot:{g:'hmi',ar:'لمبة إشارة',c:'#144f2e',t:'H',mw:()=>1},
+ buzzer:{g:'hmi',ar:'صافرة إنذار',c:'#3a2f1a',t:'HA',mw:()=>1},
+ fire:{g:'aux',ar:'جهاز إطفاء تلقائي',c:'#c0281e',t:'FE',mw:()=>2},
+ fan:{g:'aux',ar:'مروحة تبريد',c:'#2b3540',t:'EV',mw:()=>2},
+ socket:{g:'aux',ar:'مأخذ صيانة',c:'#e2e8ee',t:'XS',mw:()=>3},
+ terminal:{g:'aux',ar:'قاعدة أطراف',c:'#cbd5dd',t:'X',mw:()=>1},
+ blank:{g:'aux',ar:'فراغ / غطاء',c:'#ccd4dc',t:'-',mw:()=>1},
+ grid:{g:'ext',ar:'شبكة كهرباء الدولة',c:'#111',t:'EDL',ext:1},
+ generator:{g:'ext',ar:'مولّد كهربائي',c:'#111',t:'GEN',ext:1},
+ pv:{g:'ext',ar:'مجموعة ألواح PV',c:'#111',t:'PV',ext:1},
+ inverter:{g:'ext',ar:'إنفرتر هجين',c:'#111',t:'INV',ext:1},
+ battery:{g:'ext',ar:'بطاريات ليثيوم',c:'#111',t:'GB',ext:1},
+ motor:{g:'ext',ar:'محرك',c:'#111',t:'M',ext:1},
+ load:{g:'ext',ar:'حمل / دارة',c:'#111',t:'E',ext:1}
+};
+const MW=d=>d.mw?+d.mw:(CATS[d.cat].ext?0:Math.round(CATS[d.cat].mw?CATS[d.cat].mw(d):d.poles||1));
+
+/* ============ 2. قاعدة بيانات الماركات ============ */
+const DB={
+ 'ABB':{mcb:['S201-B','S201-C','S202-C','S203-C','S204-C','SH201-C','SH202-C'],
+  mccb:['Tmax XT1N 160','Tmax XT2N 160','Tmax XT3N 250','Tmax XT4N 250'],
+  rccb:['F202 AC','F204 AC','FH202 A'],rcbo:['DS201 C','DS202C C'],
+  isolator:['OT63F3','OT125F3','E200 200A'],spd:['OVR T2 40-275','OVR T1+2 12.5-275','OVR T2 3N 40'],
+  dcspd:['OVR PV T2 40-1000'],dcbreaker:['S802PV-S63','S804PV-M32'],
+  contactor:['AF09-30','AF16-30','AF26-30','AF38-30','AF65-30','AF96-30'],
+  overload:['TA25DU','TA42DU','TA75DU','EF19'],relay:['CR-P 24VDC','CR-M 230VAC'],
+  timer:['CT-MFS.21','CT-ARS.21'],phaserelay:['CM-PVS.41','CM-MPS.31'],
+  vfd:['ACS180','ACS380','ACS580'],psu:['CP-E 24/2.5','CP-E 24/5'],
+  ats:['OMD200','TruONE OXB'],changeover:['OT63F3C','OTM63F3C'],
+  pushbutton:['CP1-10R','MP1-10G'],pilot:['CL2-502G','CL2-523R'],meter:['M2M','EQ meter']},
+ 'Schneider':{mcb:['Acti9 iC60N C','iC60H C','iC65N C','Easy9 EZ9 C'],
+  mccb:['ComPact NSX100F','NSX160F','NSX250F','EasyPact CVS100'],
+  rccb:['Acti9 iID 2P 30mA','iID 4P 30mA','Easy9 RCCB'],rcbo:['Acti9 iDPN Vigi','Acti9 iCV40'],
+  isolator:['iSW 63A','INS100','INS250'],spd:['Acti9 iPRD40r','iPRF1 12.5r','iPRD1 25r'],
+  dcspd:['iPRD-DC40 PV'],dcbreaker:['C60PV-DC 32A','C60PV-DC 63A'],
+  contactor:['TeSys LC1D09','LC1D18','LC1D25','LC1D32','LC1D50','LC1D80'],
+  overload:['TeSys LRD07','LRD16','LRD22','LRD32','LRD3355'],
+  relay:['Zelio RXM2AB2','RXM4AB1'],timer:['Zelio RE17RMEMU','RE22R1MMU'],
+  phaserelay:['Zelio RM35TF30','RM17TE00'],vfd:['Altivar ATV12','ATV310','ATV320','ATV630'],
+  psu:['ABL8RPS24030','ABL2REM24045'],ats:['TransferPacT ATNS','TeSys ATS'],
+  changeover:['Vario VCF3','InterPact INS-CO'],plc:['Modicon M221','Zelio SR3B'],
+  pushbutton:['Harmony XB4BA31','XB5AA42'],pilot:['XB4BVB3','XB5AVM4'],meter:['iEM3155','PM2120']},
+ 'Siemens':{mcb:['5SL6 C','5SL4 C','5SY6 C'],mccb:['3VA1 100','3VA2 160','3VM1 250'],
+  rccb:['5SV3 30mA','5SV4 30mA'],rcbo:['5SU1 C'],isolator:['5TE 63A','3KD'],
+  spd:['5SD7 T2 40kA','5SD74 T1+2'],contactor:['3RT2016','3RT2025','3RT2035','3RT2045'],
+  overload:['3RU2116','3RU2126','3RU2136'],relay:['LZX PT570','3RQ3'],
+  timer:['7PV1508','3RP2505'],phaserelay:['3UG4614','3UG4615'],vfd:['SINAMICS V20','G120C'],
+  psu:['SITOP PSU100L 24V'],plc:['LOGO! 8','S7-1200'],pushbutton:['3SU1000'],pilot:['3SU1001']},
+ 'Legrand':{mcb:['DX3 C','DX3 B','Lexic DX'],mccb:['DPX3 160','DPX3 250'],
+  rccb:['DX3 RCCB 30mA'],rcbo:['DX3 RCBO'],isolator:['DX3-IS 63A'],
+  spd:['Lexic SPD T2 40kA','SPD T1+T2'],contactor:['CTX3 22','CTX3 40'],
+  overload:['RTX3 25','RTX3 40'],pilot:['Osmoz 024780'],pushbutton:['Osmoz 023700'],
+  meter:['EMDX3'],changeover:['Vistop 63A']},
+ 'Hager':{mcb:['MCN C','MBN C','NCN C'],rccb:['CDA240 30mA','CFA'],rcbo:['ADA','AFA'],
+  isolator:['SBN463'],spd:['SPN415R T2','SPN815R'],contactor:['ESC 225'],meter:['ECR']},
+ 'Eaton':{mcb:['PLSM-C','PL7-C','FAZ-C'],mccb:['NZM1','NZM2'],rccb:['PFIM 30mA'],
+  rcbo:['PFHM'],spd:['SPBT12','SPCT2'],contactor:['DILM9','DILM25','DILM40'],
+  overload:['ZB12','ZB32'],vfd:['DA1','PowerXL DE1']},
+ 'Chint':{mcb:['NXB-63 C','NB1-63 C','NXB-125'],mccb:['NM8-125S','NM8-250S','NXM-160'],
+  rccb:['NL1-63 30mA','NXL-63'],rcbo:['NXBLE-63 C'],isolator:['NH2-63','NH4'],
+  spd:['NU6-40 T2','NU6-II'],dcspd:['NU6-PV 1000V'],dcbreaker:['NB1-63DC','NM8N-DC'],
+  contactor:['NXC-09','NXC-18','NXC-25','NXC-40','NXC-65'],overload:['NR2-25','NR2-36'],
+  relay:['NXJ 24VDC'],timer:['NKG-3'],phaserelay:['NJB1-Y'],vfd:['NVF2G'],
+  pushbutton:['NP2-EA'],pilot:['ND16-22DS'],meter:['DTSU666','NA1']},
+ 'LS Electric':{mcb:['BKN-b C','BKN C'],mccb:['ABN103c','ABS203c','ABN203c'],
+  rccb:['RKN 30mA'],contactor:['MC-9b','MC-18b','MC-32a','MC-50a'],
+  overload:['MT-32','GTK-22'],vfd:['LSLV-M100','LSLV-S100','LSLV-H100'],
+  psu:['SPB-024'],plc:['XGB XEC']},
+ 'Socomec':{ats:['ATyS 3s 63A','ATyS t M 125A','ATyS 6e'],changeover:['SIRCO M 63A','SIRCO 125A'],
+  isolator:['SIRCO 100A'],meter:['Countis E43','Diris A20']},
+ 'Deye':{inverter:['SUN-5K-SG04LP1','SUN-8K-SG04LP3','SUN-12K-SG04LP3','SUN-50K-SG01HP3'],
+  battery:['SE-G5.1 Pro 5.12kWh','BOS-G 10kWh']},
+ 'Suntree':{dcfuse:['SUP-15A 1000V','SUP-20A 1000V','SUP-32A 1000V'],
+  dcbreaker:['SU-DC 32A 1000V','SU-DC 63A'],dcspd:['SUP2-PV 40kA 1000V'],
+  spd:['SUP2-B 40kA 275V']},
+ 'YRO':{spd:['YR-40 275V T2','YR-20 275V'],dcspd:['YR-PV 40kA 1000V']},
+ 'Salzer':{changeover:['4G63-91 1-0-2','4G100-91 1-0-2','4G25-90 CAM'],selector:['4G10-90']},
+ 'Beaver':{mcb:['BW7-63 C'],rccb:['BL7-63 30mA']},
+ 'أخرى':{}
+};
+const BRANDS=Object.keys(DB);
+
+/* ============ 3. القوالب ============ */
+const TPL={
+solar:{n:'طاقة شمسية هجينة',s:'دولة + مولّد + إنفرتر + PV + هاوسين',t:'solar',rows:3,mods:14,sys:1,main:63,d:[
+ {c:'grid',l:'كهرباء الدولة EDL',s:[]},
+ {c:'mcb',b:'Chint',m:'NXB-63 C',p:2,a:40,l:'قاطع مدخل الدولة',s:[0],r:1,x:1},
+ {c:'spd',b:'YRO',m:'YR-40 275V T2',p:1,l:'مانعة صواعق - مدخل الدولة',s:[1],r:1,x:3},
+ {c:'vprot',m:'حامي جهد وتيار رقمي',p:2,a:63,l:'حماية جهد وتيار - الدولة',s:[1],r:1,x:4},
+ {c:'generator',l:'مولّد كهربائي',s:[]},
+ {c:'mcb',b:'Chint',m:'NXB-63 C',p:2,a:40,l:'قاطع مدخل المولّد',s:[4],r:1,x:6},
+ {c:'spd',b:'YRO',m:'YR-40 275V T2',p:1,l:'مانعة صواعق - مدخل المولّد',s:[5],r:1,x:8},
+ {c:'vprot',m:'حامي جهد وتيار رقمي',p:2,a:63,l:'حماية جهد وتيار - المولّد',s:[5],r:1,x:9},
+ {c:'changeover',b:'Salzer',m:'4G63-91 1-0-2',p:2,a:63,l:'هاوس 2 — اختيار المصدر: دولة / مولّد',s:[3,7],r:1,x:11,pl:'دولة-0-مولّد'},
+ {c:'pv',l:'مجموعة ألواح شمسية',s:[]},
+ {c:'dcfuse',b:'Suntree',m:'SUP-20A 1000V',p:1,a:20,l:'فيوز سلسلة PV 1',s:[9],r:3,x:1},
+ {c:'dcfuse',b:'Suntree',m:'SUP-20A 1000V',p:1,a:20,l:'فيوز سلسلة PV 2',s:[9],r:3,x:2},
+ {c:'dcspd',b:'Suntree',m:'SUP2-PV 40kA 1000V',p:2,l:'مانعة صواعق DC',s:[10],r:3,x:3},
+ {c:'dcbreaker',b:'Suntree',m:'SU-DC 63A',p:2,a:63,l:'قاطع مجموعات الألواح',s:[10],r:3,x:5},
+ {c:'inverter',b:'Deye',m:'SUN-8K-SG04LP3',l:'إنفرتر هجين',s:[13,8]},
+ {c:'battery',b:'Deye',m:'SE-G5.1 Pro 5.12kWh',l:'بنك بطاريات',s:[14]},
+ {c:'mcb',b:'Chint',m:'NXB-63 C',p:2,a:63,l:'قاطع خرج الإنفرتر',s:[14],r:2,x:1},
+ {c:'spd',b:'YRO',m:'YR-40 275V T2',p:1,l:'مانعة صواعق - خرج الإنفرتر',s:[16],r:2,x:3},
+ {c:'vprot',m:'حامي جهد وتيار رقمي',p:2,a:63,l:'حماية جهد وتيار - الخرج',s:[16],r:2,x:4},
+ {c:'changeover',b:'Salzer',m:'4G63-91 1-0-2',p:2,a:63,l:'هاوس 1 — إنفرتر / طوارئ',s:[18,8],r:2,x:6,pl:'إنفرتر-0-طوارئ'},
+ {c:'mcb',b:'Chint',m:'NXB-63 C',p:2,a:63,l:'القاطع الرئيسي للأحمال',s:[19],r:2,x:9},
+ {c:'fire',m:'وحدة إطفاء تلقائي DIN',p:1,l:'إطفاء تلقائي داخل اللوحة',s:[],r:2,x:12},
+ {c:'load',l:'أحمال المنزل',s:[20]}
+]},
+dist:{n:'لوحة توزيع منزلية',s:'رئيسي + تفاضلي + دارات',t:'dist',rows:2,mods:12,sys:1,main:63,d:[
+ {c:'grid',l:'التغذية الرئيسية',s:[]},
+ {c:'isolator',b:'Schneider',m:'iSW 63A',p:2,a:63,l:'مفتاح عزل رئيسي',s:[0],r:1,x:1},
+ {c:'spd',b:'Schneider',m:'Acti9 iPRD40r',p:2,l:'مانعة صواعق',s:[1],r:1,x:3},
+ {c:'rccb',b:'Schneider',m:'Acti9 iID 2P 30mA',p:2,a:63,ma:30,l:'حماية تسرب - المآخذ',s:[1],r:1,x:5},
+ {c:'mcb',b:'Schneider',m:'Acti9 iC60N C',p:2,a:16,l:'مآخذ المطبخ',s:[3],r:1,x:7},
+ {c:'mcb',b:'Schneider',m:'Acti9 iC60N C',p:2,a:16,l:'مآخذ الغرف',s:[3],r:1,x:9},
+ {c:'mcb',b:'Schneider',m:'Acti9 iC60N C',p:2,a:10,l:'إنارة',s:[1],r:2,x:1},
+ {c:'mcb',b:'Schneider',m:'Acti9 iC60N C',p:2,a:20,l:'سخّان مياه',s:[1],r:2,x:3},
+ {c:'mcb',b:'Schneider',m:'Acti9 iC60N C',p:2,a:25,l:'مكيّف',s:[1],r:2,x:5}
+]},
+control:{n:'تحكم محرك DOL',s:'كونتاكتور + أوفرلود + أزرار',t:'control',rows:2,mods:12,sys:3,main:32,d:[
+ {c:'grid',l:'تغذية ثلاثية الطور',s:[]},
+ {c:'mccb',b:'Schneider',m:'ComPact NSX100F',p:3,a:40,l:'قاطع رئيسي',s:[0],r:1,x:1},
+ {c:'contactor',b:'Schneider',m:'TeSys LC1D25',p:3,a:25,l:'كونتاكتور المحرك',s:[1],r:1,x:5},
+ {c:'overload',b:'Schneider',m:'TeSys LRD22',p:3,a:22,l:'أوفرلود 16-24A',s:[2],r:1,x:8},
+ {c:'mcb',b:'Schneider',m:'Acti9 iC60N C',p:2,a:6,l:'حماية دارة التحكم',s:[1],r:2,x:1},
+ {c:'phaserelay',b:'Chint',m:'NJB1-Y',p:1,l:'مراقب أطوار',s:[4],r:2,x:3},
+ {c:'estop',m:'زر طوارئ 40mm',p:1,l:'إيقاف طوارئ',s:[4],r:2,x:4},
+ {c:'pushbutton',m:'زر تشغيل أخضر',p:1,l:'تشغيل',s:[4],r:2,x:5},
+ {c:'pushbutton',m:'زر إيقاف أحمر',p:1,l:'إيقاف',s:[4],r:2,x:6},
+ {c:'pilot',m:'لمبة خضراء 230V',p:1,l:'إشارة تشغيل',s:[4],r:2,x:7},
+ {c:'pilot',m:'لمبة حمراء 230V',p:1,l:'إشارة عطل',s:[4],r:2,x:8},
+ {c:'motor',m:'11kW 400V',l:'محرك',s:[3]}
+]},
+ats:{n:'لوحة تحويل ATS',s:'دولة / مولّد آلي',t:'ats',rows:2,mods:12,sys:3,main:100,d:[
+ {c:'grid',l:'شبكة الدولة',s:[]},
+ {c:'generator',l:'مولّد ديزل',s:[]},
+ {c:'mccb',b:'ABB',m:'Tmax XT2N 160',p:4,a:100,l:'قاطع الشبكة',s:[0],r:1,x:1},
+ {c:'mccb',b:'ABB',m:'Tmax XT2N 160',p:4,a:100,l:'قاطع المولّد',s:[1],r:1,x:7},
+ {c:'ats',b:'Socomec',m:'ATyS 3s 63A',p:4,a:100,l:'مبدّل مصادر آلي',s:[2,3],r:2,x:1},
+ {c:'phaserelay',b:'ABB',m:'CM-PVS.41',p:1,l:'مراقب جهد الشبكة',s:[2],r:2,x:8},
+ {c:'phaserelay',b:'ABB',m:'CM-PVS.41',p:1,l:'مراقب جهد المولّد',s:[3],r:2,x:9},
+ {c:'spd',b:'ABB',m:'OVR T2 3N 40',p:4,l:'مانعة صواعق',s:[4],r:2,x:10},
+ {c:'load',l:'اللوحة الرئيسية',s:[4]}
+]},
+pump:{n:'لوحة مضخة مسبح',s:'تحكم يدوي/آلي + تايمر',t:'pump',rows:2,mods:12,sys:1,main:25,d:[
+ {c:'grid',l:'التغذية',s:[]},
+ {c:'mcb',b:'ABB',m:'S202-C',p:2,a:20,l:'قاطع المضخة',s:[0],r:1,x:1},
+ {c:'rccb',b:'ABB',m:'F202 AC',p:2,a:25,ma:30,l:'حماية تسرب 30mA',s:[1],r:1,x:3},
+ {c:'contactor',b:'ABB',m:'AF09-30',p:2,a:9,l:'كونتاكتور المضخة',s:[2],r:1,x:5},
+ {c:'overload',b:'ABB',m:'TA25DU',p:3,a:9,l:'أوفرلود 6-9A',s:[3],r:1,x:8},
+ {c:'timer',b:'ABB',m:'CT-ARS.21',p:1,l:'تايمر تشغيل يومي',s:[1],r:2,x:1},
+ {c:'selector',m:'مفتاح يدوي-0-آلي',p:1,l:'اختيار وضع التشغيل',s:[1],r:2,x:2},
+ {c:'pilot',m:'لمبة خضراء',p:1,l:'إشارة تشغيل',s:[1],r:2,x:3},
+ {c:'motor',m:'1.5kW',l:'مضخة المسبح',s:[4]}
+]},
+hvac:{n:'لوحة تكييف VFD',s:'مغيّر تردد + ثرموستات',t:'hvac',rows:2,mods:14,sys:3,main:40,d:[
+ {c:'grid',l:'التغذية',s:[]},
+ {c:'mccb',b:'LS Electric',m:'ABN103c',p:3,a:50,l:'قاطع رئيسي',s:[0],r:1,x:1},
+ {c:'vfd',b:'LS Electric',m:'LSLV-H100',p:3,a:32,l:'مغيّر تردد للمروحة',s:[1],r:1,x:5},
+ {c:'contactor',b:'LS Electric',m:'MC-32a',p:3,a:32,l:'كونتاكتور الضاغط',s:[1],r:2,x:1},
+ {c:'overload',b:'LS Electric',m:'MT-32',p:3,a:26,l:'أوفرلود الضاغط',s:[3],r:2,x:4},
+ {c:'thermostat',m:'ثرموستات رقمي',p:1,l:'تحكم بالحرارة',s:[1],r:2,x:8},
+ {c:'psu',b:'Schneider',m:'ABL8RPS24030',p:1,l:'مغذّي 24VDC',s:[1],r:2,x:9},
+ {c:'motor',m:'15kW مروحة',l:'مروحة AHU',s:[2]},
+ {c:'motor',m:'11kW ضاغط',l:'ضاغط التبريد',s:[4]}
+]},
+combiner:{n:'صندوق تجميع PV',s:'4 سلاسل + مانعة DC',t:'combiner',rows:2,mods:12,sys:1,main:63,d:[
+ {c:'pv',l:'4 سلاسل ألواح',s:[]},
+ {c:'dcfuse',b:'Suntree',m:'SUP-15A 1000V',p:1,a:15,l:'سلسلة 1',s:[0],r:1,x:1},
+ {c:'dcfuse',b:'Suntree',m:'SUP-15A 1000V',p:1,a:15,l:'سلسلة 2',s:[0],r:1,x:2},
+ {c:'dcfuse',b:'Suntree',m:'SUP-15A 1000V',p:1,a:15,l:'سلسلة 3',s:[0],r:1,x:3},
+ {c:'dcfuse',b:'Suntree',m:'SUP-15A 1000V',p:1,a:15,l:'سلسلة 4',s:[0],r:1,x:4},
+ {c:'dcbreaker',b:'Suntree',m:'SU-DC 63A',p:2,a:63,l:'قاطع عزل DC',s:[1,2,3,4],r:2,x:3},
+ {c:'dcspd',b:'Suntree',m:'SUP2-PV 40kA 1000V',p:2,l:'مانعة صواعق DC',s:[5],r:2,x:1},
+ {c:'inverter',b:'Deye',m:'SUN-12K-SG04LP3',l:'إنفرتر',s:[5]}
+]}};
+
+/* ============ تخزين يعمل داخل التطبيق وخارجه ============ */
+const store=(typeof window!=='undefined'&&window.storage)?window.storage:{
+ async set(k,v){localStorage.setItem(k,v);return{key:k,value:v}},
+ async get(k){const v=localStorage.getItem(k);if(v===null)throw new Error('غير موجود');return{key:k,value:v}},
+ async del(k){localStorage.removeItem(k);return{key:k,deleted:true}},
+ async list(p){return{keys:Object.keys(localStorage).filter(x=>x.startsWith(p||''))}}};
+const AI_URL=(typeof window!=='undefined'&&window.storage)?'https://api.anthropic.com/v1/messages':'/api/ai';
+
+/* ============ 4. الحالة ============ */
+let P={meta:{},dev:[]},cur=0,img=null;
+const $=id=>document.getElementById(id);
+const CABLE=[[6,1.5],[10,1.5],[16,2.5],[20,4],[25,4],[32,6],[40,10],[50,16],[63,16],[80,25],[100,35],[125,50],[160,70],[250,120]];
+const cableFor=a=>{for(const[x,s]of CABLE)if(+a<=x)return s;return 150};
+const spec=d=>{const a=d.amp?d.amp+'A':'';
+ if(['mcb','mccb','rcbo','dcbreaker'].includes(d.cat))return (d.curve||'')+a;
+ if(d.cat==='rccb')return a+(d.ma?' '+d.ma+'mA':'');
+ if(d.cat==='spd'||d.cat==='dcspd')return (d.imax||'40kA').split('/')[0].trim();
+ return a};
+
+/* ============ 5. التبويبات ============ */
+const TABS=['المصدر','معالج القطع','تحديد على الصورة','واجهة التابلو','المخطط الأحادي','مخطط التوصيل','مخطط الشوب','دارة التحكم','الملصقات و BOQ','الفحص'];
+TABS.forEach((t,i)=>{const b=document.createElement('button');
+ b.innerHTML='<b>'+(i+1)+'</b>'+t;b.onclick=()=>go(i);$('nav').appendChild(b)});
+function go(i){[...$('nav').children].forEach((b,j)=>b.classList.toggle('on',i===j));
+ document.querySelectorAll('.view').forEach((v,j)=>v.classList.toggle('on',i===j));
+ if(i===2)renderMarks();else if(i>=3&&i!==7)draw();scrollTo(0,0)}
+go(0);
+
+/* ============ 6. القوالب ============ */
+const tb=$('tpls');
+Object.entries(TPL).forEach(([k,t])=>{const b=document.createElement('button');
+ b.innerHTML='<b>'+t.n+'</b><s>'+t.s+'</s>';b.onclick=()=>loadTpl(k);tb.appendChild(b)});
+function loadTpl(k){const t=TPL[k];
+ $('mName').value='لوحة '+t.n;$('mType').value=t.t;$('mRows').value=t.rows;
+ $('mMods').value=t.mods;$('mSys').value=t.sys;$('mMain').value=t.main;
+ const ids=t.d.map((_,i)=>'d'+i+'_'+Math.random().toString(36).slice(2,7));
+ P.dev=t.d.map((x,i)=>({id:ids[i],cat:x.c,brand:x.b||'أخرى',model:x.m||'',poles:x.p||1,
+  amp:x.a||'',curve:x.c==='mcb'||x.c==='mccb'?'C':'',ka:6,ma:x.ma||30,
+  uc:'275V / 1.5kV',imax:x.c==='dcspd'?'40kA / 1000V':'40kA / 20kA',
+  row:x.r||1,pos:x.x||1,mw:0,load:x.l||'',srcs:(x.s||[]).map(j=>ids[j]),
+  poslbl:x.pl||'1-0-2',note:''}));
+ tag();cur=0;meta();go(1);wiz()}
+
+/* ============ 7. من الوصف / الصورة ============ */
+const catList=Object.keys(CATS).join(', ');
+let AIP={provider:'none',model:'gpt-4o',key:''};
+try{AIP=Object.assign(AIP,JSON.parse(localStorage.getItem('aiCfg')||'{}'))}catch(e){}
+function aiLoad(){$('aiProv').value=AIP.provider;$('aiModel').value=AIP.model;$('aiKey').value=AIP.key}
+function aiSave(){AIP={provider:$('aiProv').value,model:$('aiModel').value.trim(),key:$('aiKey').value.trim()};
+ try{localStorage.setItem('aiCfg',JSON.stringify(AIP))}catch(e){}
+ toast('تم حفظ إعدادات الذكاء الاصطناعي')}
+$('aiSave').onclick=aiSave;
+$('aiProv').onchange=()=>{const v=$('aiProv').value;
+ if(v==='openai'&&!/gpt/i.test($('aiModel').value))$('aiModel').value='gpt-4o';
+ if(v==='claude'&&!/claude/i.test($('aiModel').value))$('aiModel').value='claude-sonnet-4-6'};
+aiLoad();
+
+const toOA=c=>c.map(x=>x.type==='image'
+ ?{type:'image_url',image_url:{url:'data:'+x.source.media_type+';base64,'+x.source.data}}
+ :{type:'text',text:x.text});
+
+async function ask(content,btn,label){
+ const inArtifact=typeof window!=='undefined'&&window.storage;
+ let prov=AIP.provider;
+ if(prov==='none'&&inArtifact)prov='claudeProxy';
+ if(prov==='none')return toast('اختر مزوّد الذكاء الاصطناعي وأدخل المفتاح أولاً');
+ if((prov==='openai'||prov==='claude')&&!AIP.key)return toast('أدخل مفتاح API في إعدادات الذكاء');
+ btn.innerHTML='<i class="spin"></i> جارٍ التحليل…';btn.disabled=true;
+ try{
+  let url,hd={'Content-Type':'application/json'},body;
+  if(prov==='openai'){url='https://api.openai.com/v1/chat/completions';
+   hd.Authorization='Bearer '+AIP.key;
+   body={model:AIP.model||'gpt-4o',max_tokens:3000,messages:[{role:'user',content:toOA(content)}]}}
+  else{body={model:(prov==='claude'?(AIP.model||'claude-sonnet-4-6'):'claude-sonnet-4-6'),
+    max_tokens:3000,messages:[{role:'user',content}]};
+   if(prov==='claude'){url='https://api.anthropic.com/v1/messages';
+    hd['x-api-key']=AIP.key;hd['anthropic-version']='2023-06-01';
+    hd['anthropic-dangerous-direct-browser-access']='true'}
+   else if(prov==='claudeProxy')url='https://api.anthropic.com/v1/messages';
+   else url='/api/ai'}
+  const r=await fetch(url,{method:'POST',headers:hd,body:JSON.stringify(body)});
+  const j=await r.json();
+  if(j.error)throw new Error(j.error.message||'رفض المزوّد الطلب');
+  const t=prov==='openai'?(j.choices?.[0]?.message?.content||'')
+   :j.content.filter(x=>x.type==='text').map(x=>x.text).join('');
+  const m=t.match(/\{[\s\S]*\}/);
+  build(JSON.parse(m?m[0]:t.replace(/```json|```/g,'').trim()));
+  toast('تم البناء بالذكاء الاصطناعي');
+ }catch(e){toast('تعذّر: '+String(e.message).slice(0,70))}
+ btn.innerHTML=label;btn.disabled=false}
+
+const SCHEMA=`أعد JSON فقط بلا أي نص أو علامات markdown:
+{"name":"اسم اللوحة","type":"solar|dist|control|ats|pump|hvac|combiner","sys":1,"main":63,"rows":3,"mods":14,
+"devices":[{"ref":"n1","cat":"mcb","brand":"Chint","model":"NXB-63 C","poles":2,"amp":40,"ma":30,
+"row":1,"pos":1,"load":"وصف الوظيفة","srcs":["ref لمصدر التغذية"],"poslbl":"دولة-0-مولّد"}]}
+قيم cat المسموحة: ${catList}.
+قواعد مهمة:
+- كل جهاز يذكر مصادر تغذيته في srcs بمرجع ref أجهزة أخرى. المصادر الخارجية (grid, generator, pv, inverter, battery, motor, load) أجهزة أيضاً وتوضع بلا srcs.
+- مفتاح التحويل changeover أو ats يأخذ مصدرين في srcs ويأخذ poslbl لأسماء الموضعين.
+- مانعة الصواعق spd و dcspd تتفرّع من القاطع الذي يحميها.
+- ratings واقعية والماركات من: ${BRANDS.join(', ')}.
+- row تبدأ من 1 و pos هو موقع الوحدة داخل الصف بلا تداخل.`;
+
+$('btnDesc').onclick=()=>{const t=$('desc').value.trim();
+ if(!t)return toast('اكتب وصف اللوحة أولاً');
+ const n=parseDesc(t);
+ toast(n?('تم بناء '+n+' قطعة من الوصف — عدّلها كما تشاء'):'لم أتعرّف على قطع في الوصف، جرّب ذكر: قاطع، مانعة صواعق، حامي، هاوس، انفرتر…')};
+$('btnAi').onclick=()=>{const t=$('desc').value.trim();
+ if(!t)return toast('اكتب وصف اللوحة أولاً');
+ ask([{type:'text',text:'أنت مهندس تصميم لوحات كهربائية. حوّل هذا الوصف إلى لوحة كاملة:\n\n'+t+'\n\n'+SCHEMA}],
+  $('btnAi'),'تحسين بالذكاء الاصطناعي (يحتاج اتصالاً)')};
+
+$('drop').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{img=r.result;$('prev').src=img;$('prev').style.display='block';
+  $('dropTxt').textContent='الصورة جاهزة';$('btnScan').disabled=false};r.readAsDataURL(f)};
+$('btnScan').onclick=()=>ask([
+ {type:'image',source:{type:'base64',media_type:img.substring(5,img.indexOf(';')),data:img.split(',')[1]}},
+ {type:'text',text:`أنت مهندس كهرباء يفحص صورة لوحة. اقرأ كل وحدة مركّبة صفاً صفاً واستنتج تسلسل التغذية المنطقي.
+دلائل بصرية: وحدة بيضاء صغيرة بنافذة خضراء أو مكتوب عليها YRO = spd. وحدة سوداء بشاشة رقمية وأزرار SET = vprot.
+وحدة حمراء لامعة بشريط مائل = fire (جهاز إطفاء تلقائي). مقبض دوّار عريض = changeover. وحدة رمادية Suntree = dcfuse.
+`+SCHEMA}],$('btnScan'),'اقرأ القطع من الصورة');
+
+function build(o){
+ if(o.name)$('mName').value=o.name;if(o.type)$('mType').value=o.type;
+ if(o.sys)$('mSys').value=o.sys;if(o.main)$('mMain').value=o.main;
+ if(o.rows)$('mRows').value=o.rows;if(o.mods)$('mMods').value=o.mods;
+ const map={};(o.devices||[]).forEach((d,i)=>map[d.ref||('r'+i)]='d'+i+'_'+Math.random().toString(36).slice(2,7));
+ P.dev=(o.devices||[]).map((d,i)=>({id:map[d.ref||('r'+i)],cat:CATS[d.cat]?d.cat:'mcb',
+  brand:d.brand||'أخرى',model:d.model||'',poles:+(d.poles||1),amp:d.amp||'',
+  curve:d.curve||(['mcb','mccb'].includes(d.cat)?'C':''),ka:d.ka||6,ma:d.ma||30,
+  uc:'275V / 1.5kV',imax:d.cat==='dcspd'?'40kA / 1000V':'40kA / 20kA',
+  row:+(d.row||1),pos:+(d.pos||i+1),mw:0,load:d.load||'',
+  srcs:(d.srcs||[]).map(r=>map[r]).filter(Boolean),poslbl:d.poslbl||'1-0-2',note:''}));
+ tag();cur=0;meta();go(1);wiz()}
+
+function tag(){const n={};[...P.dev].sort((a,b)=>a.row-b.row||a.pos-b.pos).forEach(d=>{
+ const t=CATS[d.cat].t;n[t]=(n[t]||0)+1;d.tag=t+n[t]})}
+
+/* ============ 8. المعالج ============ */
+Object.entries(G).forEach(([k,v])=>$('fGrp').add(new Option(v,k)));
+BRANDS.forEach(b=>$('fBrand').add(new Option(b,b)));
+function fillCats(){const g=$('fGrp').value;$('fCat').innerHTML='';
+ Object.entries(CATS).filter(([,v])=>v.g===g).forEach(([k,v])=>$('fCat').add(new Option(v.ar,k)))}
+function fillSeries(){const b=$('fBrand').value,c=$('fCat').value,s=$('fSeries');
+ const list=(DB[b]&&DB[b][c])||[];const old=s.value;s.innerHTML='';
+ s.add(new Option('— يدوي —',''));list.forEach(m=>s.add(new Option(m,m)));
+ if([...s.options].some(o=>o.value===old))s.value=old}
+$('fGrp').onchange=()=>{fillCats();fillSeries();fields()};
+$('fBrand').onchange=fillSeries;
+$('fCat').onchange=()=>{fillSeries();fields()};
+fillCats();fillSeries();
+
+function fields(){const c=$('fCat').value;
+ $('gCurve').style.display=['mcb','mccb','rcbo','dcbreaker'].includes(c)?'grid':'none';
+ $('gRcd').style.display=['rcbo','rccb'].includes(c)?'block':'none';
+ $('gSpd').style.display=['spd','dcspd'].includes(c)?'grid':'none';
+ $('gCo').style.display=['changeover','ats'].includes(c)?'block':'none'}
+
+function wiz(){const has=P.dev.length>0;
+ $('wizEmpty').style.display=has?'none':'block';
+ $('wizBox').style.display=has?'block':'none';$('listBox').style.display=has?'block':'none';
+ if(!has)return;
+ cur=Math.max(0,Math.min(cur,P.dev.length-1));const d=P.dev[cur];
+ $('wIdx').textContent=(cur+1)+'/'+P.dev.length;$('wTag').textContent=d.tag||'—';
+ $('wBar').style.width=((cur+1)/P.dev.length*100)+'%';
+ $('fGrp').value=CATS[d.cat].g;fillCats();$('fCat').value=d.cat;
+ $('fBrand').value=BRANDS.includes(d.brand)?d.brand:'أخرى';fillSeries();
+ if([...$('fSeries').options].some(o=>o.value===d.model))$('fSeries').value=d.model;else $('fSeries').value='';
+ $('fPoles').value=d.poles;$('fAmp').value=d.amp;$('fCurve').value=d.curve||'';
+ $('fKa').value=d.ka;$('fMa').value=d.ma;$('fUc').value=d.uc;$('fImax').value=d.imax;
+ $('fLoad').value=d.load;$('fPos').value=d.pos;$('fNote').value=d.note;
+ $('fMw').value=d.mw||MW(d);$('fPosLbl').value=d.poslbl||'1-0-2';
+ const R=+$('mRows').value||3;$('fRow').innerHTML='';
+ for(let i=1;i<=R;i++)$('fRow').add(new Option('الصف '+i,i));$('fRow').value=d.row;
+ [1,2].forEach(k=>{const s=$('fSrc'+k);s.innerHTML='';
+  s.add(new Option(k===1?'◀ لا مصدر / بداية السلسلة':'— بدون —',''));
+  P.dev.forEach(x=>{if(x.id!==d.id)s.add(new Option(x.tag+' — '+(x.load||CATS[x.cat].ar).slice(0,26),x.id))});
+  s.value=d.srcs[k-1]||''});
+ fields();chips();seg()}
+
+function save(){const d=P.dev[cur];if(!d)return;
+ d.cat=$('fCat').value;d.brand=$('fBrand').value;
+ d.model=$('fSeries').value||d.model;d.poles=+$('fPoles').value;d.amp=$('fAmp').value;
+ d.curve=$('fCurve').value;d.ka=$('fKa').value;d.ma=$('fMa').value;
+ d.uc=$('fUc').value;d.imax=$('fImax').value;d.load=$('fLoad').value;
+ d.row=+$('fRow').value;d.pos=+$('fPos').value;d.mw=+$('fMw').value||0;
+ d.poslbl=$('fPosLbl').value;d.note=$('fNote').value;
+ d.srcs=[$('fSrc1').value,$('fSrc2').value].filter(Boolean);tag()}
+
+$('wNext').onclick=()=>{save();if(cur<P.dev.length-1){cur++;wiz()}else{meta();go(3)}};
+$('wPrev').onclick=()=>{save();if(cur>0)cur--;wiz()};
+$('wDone').onclick=()=>{save();meta();go(3)};
+$('wAdd').onclick=()=>{save();const d=P.dev[cur]||{row:1,pos:0};
+ P.dev.splice(cur+1,0,{id:'d'+Date.now()+Math.random().toString(36).slice(2,6),cat:'mcb',
+  brand:'أخرى',model:'',poles:2,amp:16,curve:'C',ka:6,ma:30,uc:'275V / 1.5kV',
+  imax:'40kA / 20kA',row:d.row||1,pos:(+d.pos||0)+1,mw:0,load:'',srcs:[],poslbl:'1-0-2',note:''});
+ cur++;tag();wiz()};
+$('wDel').onclick=()=>{if(P.dev.length<2)return toast('يجب أن تبقى قطعة واحدة');
+ const d=P.dev[cur];
+ if($('wDel').dataset.c!==d.id){$('wDel').dataset.c=d.id;$('wDel').textContent='اضغط مرة أخرى للحذف';
+  setTimeout(()=>{$('wDel').dataset.c='';$('wDel').textContent='حذف القطعة'},2600);return}
+ $('wDel').dataset.c='';$('wDel').textContent='حذف القطعة';
+ const id=d.id;P.dev.splice(cur,1);P.dev.forEach(x=>x.srcs=x.srcs.filter(s=>s!==id));
+ tag();wiz();toast('تم حذف القطعة')};
+
+function chips(){const b=$('chips');b.innerHTML='';
+ [...P.dev].sort((a,b)=>a.row-b.row||a.pos-b.pos).forEach(d=>{
+  const i=P.dev.indexOf(d),e=document.createElement('div');e.className='chip';
+  e.innerHTML=`<span class="sw" style="background:${CATS[d.cat].c}"></span><b class="mono">${d.tag}</b>
+   <span>${CATS[d.cat].ar}${d.amp?' · '+d.amp+'A':''}${d.model?' · '+E(d.model):''}</span><button>تعديل</button>`;
+  e.querySelector('button').onclick=()=>{save();cur=i;wiz();scrollTo(0,0)};b.appendChild(e)})}
+
+function meta(){P.meta={name:$('mName').value,site:$('mSite').value,type:$('mType').value,
+ sys:+$('mSys').value,main:$('mMain').value,rows:+$('mRows').value,mods:+$('mMods').value,
+ earth:$('mEarth').value,date:new Date().toLocaleDateString('en-GB')}}
+function seg(){$('segV').textContent=P.meta.sys===3?'400':'230';
+ $('segA').textContent=String(P.dev.length).padStart(2,'0')}
+
+/* ============ 9. أدوات الرسم ============ */
+const E=s=>String(s??'').replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||10}" fill="${o.f||'#111'}"
+ font-family="${o.m?'JetBrains Mono,monospace':'IBM Plex Sans Arabic,sans-serif'}"
+ font-weight="${o.w||400}" text-anchor="${o.a||'middle'}">${E(t)}</text>`;
+const L=(x1,y1,x2,y2,c='#111',w=1.4,d='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}"
+ stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''} stroke-linecap="round"/>`;
+const R=(x,y,w,h,f='none',s='#111',sw=1.3,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"
+ stroke="${s}" stroke-width="${sw}" rx="${r}"/>`;
+const C=(x,y,r,f='#111')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const CO=(x,y,r,s='#111',w=1.3)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${s}" stroke-width="${w}"/>`;
+const isDark=c=>{const n=parseInt(c.slice(1),16);return(((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000)<140};
+
+/* ============ 10. الشجرة والتخطيط ============ */
+function tree(){
+ const by={};P.dev.forEach(d=>by[d.id]=d);
+ P.dev.forEach(d=>{d.srcs=(d.srcs||[]).filter(s=>by[s]&&s!==d.id)});
+ // كسر الحلقات على المصدر الأول
+ P.dev.forEach(d=>{let p=d.srcs[0],n=0,seen={};
+  while(p&&by[p]&&n++<80){if(p===d.id||seen[p]){d.srcs=d.srcs.slice(1);break}seen[p]=1;p=by[p].srcs[0]}});
+ const kids={SRC:[]};P.dev.forEach(d=>kids[d.id]=[]);
+ P.dev.forEach(d=>kids[d.srcs[0]&&by[d.srcs[0]]?d.srcs[0]:'SRC'].push(d));
+ Object.values(kids).forEach(a=>a.sort((x,y)=>x.row-y.row||x.pos-y.pos));
+ return{kids,by}}
+
+function layout(CW){const{kids}=tree();let cx=0;const pos={};
+ (function w(id,dp){const ch=kids[id]||[];
+  if(!ch.length){pos[id]={x:cx*CW,d:dp};cx++;return}
+  const xs=ch.map(c=>{w(c.id,dp+1);return pos[c.id].x});
+  pos[id]={x:(Math.min(...xs)+Math.max(...xs))/2,d:dp}})('SRC',0);
+ return{pos,kids,width:Math.max(cx,1)*CW}}
+
+/* ============ 11. رموز IEC ============ */
+function sym(d,x,y){
+ const c=d.cat,p=Math.max(1,d.poles),gap=9,w=(p-1)*gap,x0=x-w/2;let s='';
+ const brk=['mcb','mccb','rcbo','isolator','dcbreaker','rccb','contactor'].includes(c);
+ if(brk){
+  for(let i=0;i<p;i++){const px=x0+i*gap;
+   s+=L(px,y,px,y+16)+L(px,y+54,px,y+70)+C(px,y+18,1.8)+C(px,y+52,1.8)+L(px,y+18,px+9,y+50);
+   if(c==='isolator')s+=L(px-4,y+22,px+4,y+22,'#111',1.2,'2 2');
+   if(c==='contactor')s+=`<path d="M${px+5} ${y+46} a5 5 0 0 1 8 4" fill="none" stroke="#111" stroke-width="1.2"/>`;
+   if(['mcb','mccb','rcbo'].includes(c)&&i===0)
+    s+=R(px-13,y+26,7,10,'none','#111',1.1,1)+`<path d="M${px-13} ${y+40} q3.5 -4 7 0 q3.5 4 7 0" fill="none" stroke="#111" stroke-width="1.1"/>`;}
+  if(c==='rcbo'||c==='rccb')s+=`<ellipse cx="${x0+w/2+4}" cy="${y+35}" rx="${w/2+13}" ry="13" fill="none" stroke="#111" stroke-width="1.2" stroke-dasharray="3 2"/>`+T(x0+w/2+4,y+38,'I∆',{s:7.5});
+ }else if(c==='fuse'||c==='dcfuse'){
+  for(let i=0;i<p;i++){const px=x0+i*gap;s+=L(px,y,px,y+70)+R(px-6,y+24,12,22,'#fff','#111',1.3,1)}
+ }else if(c==='spd'||c==='dcspd'){
+  for(let i=0;i<p;i++){const px=x0+i*gap;
+   s+=L(px,y,px,y+24)+R(px-8,y+24,16,22,'#fff','#111',1.3,1)
+    +`<path d="M${px} ${y+42} l0 -14 m-4 5 l4 -5 l4 5" fill="none" stroke="#111" stroke-width="1.2"/>`
+    +L(px,y+46,px,y+54)}
+  s+=L(x-9,y+54,x+9,y+54,'#22a95b',1.8)+L(x-6,y+58,x+6,y+58,'#22a95b',1.5)+L(x-3,y+62,x+3,y+62,'#22a95b',1.2);
+ }else if(c==='changeover'||c==='ats'){
+  const n=Math.max(2,d.srcs.length||2);
+  for(let i=0;i<n;i++){const px=x-((n-1)*22)/2+i*22;
+   s+=L(px,y,px,y+18)+C(px,y+20,2.2)+T(px,y-4,String(i+1),{s:7.5,f:'#0b6bcb',m:1})}
+  s+=L(x-((n-1)*22)/2,y+20,x-((n-1)*22)/2+8,y+46,'#111',1.8);
+  s+=`<path d="M${x-((n-1)*22)/2-4} ${y+30} a20 20 0 0 0 ${(n-1)*22+8} 0" fill="none" stroke="#111" stroke-width="1" stroke-dasharray="3 2"/>`;
+  s+=C(x,y+48,2.2)+L(x,y+48,x,y+70);
+  if(c==='ats')s+=R(x-26,y+22,52,26,'none','#111',1.1,3)+T(x,y+58,'AUTO',{s:7,f:'#666'});
+ }else if(c==='overload'){
+  for(let i=0;i<p;i++){const px=x0+i*gap;s+=L(px,y,px,y+22)+L(px,y+48,px,y+70)}
+  s+=R(x0-7,y+22,w+14,26,'#fff','#111',1.3,1)
+   +`<path d="M${x0-3} ${y+40} q4 -8 8 0 q4 8 8 0" fill="none" stroke="#111" stroke-width="1.2"/>`;
+ }else if(c==='motor'){s+=L(x,y,x,y+18)+CO(x,y+38,20)+T(x,y+43,'M',{s:14,w:700})+L(x-8,y+48,x+8,y+48);
+ }else if(c==='pv'){s+=R(x-24,y+8,48,32,'#e8f0ff','#111',1.4,2);
+  for(let i=1;i<4;i++)s+=L(x-24+i*12,y+8,x-24+i*12,y+40,'#111',.8);
+  s+=L(x-24,y+24,x+24,y+24,'#111',.8)+L(x,y+40,x,y+70)+T(x,y+56,'PV',{s:8,f:'#555'});
+ }else if(c==='battery'){s+=L(x,y,x,y+22);
+  for(let i=0;i<2;i++){s+=L(x-12,y+26+i*12,x+12,y+26+i*12,'#111',2.4)+L(x-6,y+32+i*12,x+6,y+32+i*12,'#111',1.2)}
+  s+=L(x,y+50,x,y+70);
+ }else if(c==='grid'||c==='generator'){
+  s+=CO(x,y+24,18)+T(x,y+29,c==='grid'?'~':'G',{s:c==='grid'?16:14,w:700})+L(x,y+42,x,y+70);
+ }else if(c==='inverter'){s+=R(x-26,y+14,52,42,'#fff','#111',1.5,3)+L(x+6,y+18,x-6,y+52,'#111',1.1)
+  +T(x-14,y+32,'=',{s:12,w:700})+T(x+14,y+46,'~',{s:14,w:700})+L(x,y,x,y+14)+L(x,y+56,x,y+70);
+ }else if(c==='vfd'||c==='softstarter'){s+=R(x-24,y+16,48,38,'#fff','#111',1.5,3)
+  +T(x,y+40,c==='vfd'?'VFD':'SS',{s:11,w:700})+L(x,y,x,y+16)+L(x,y+54,x,y+70);
+ }else if(c==='vprot'||c==='meter'||c==='phaserelay'){
+  for(let i=0;i<p;i++){const px=x0+i*gap;s+=L(px,y,px,y+24)+L(px,y+48,px,y+70)}
+  s+=R(x0-11,y+24,w+22,24,'#fff','#111',1.3,2)
+   +T(x0+w/2,y+40,c==='meter'?'kWh':(c==='phaserelay'?'3~':'V/A'),{s:8.5,w:700});
+ }else if(c==='fire'){s+=R(x-18,y+18,36,34,'#ffe9e6','#b3261e',1.6,4)
+  +`<path d="M${x} ${y+46} q-9 -6 -3 -14 q1 4 4 5 q-3 -8 4 -13 q-1 8 6 12 q4 6 -1 10 z" fill="#c0281e"/>`
+  +T(x,y+64,'إطفاء',{s:8,f:'#b3261e'});
+ }else if(c==='load'){s+=L(x,y,x,y+26)+`<path d="M${x-7} ${y+26} l7 12 l7 -12 z" fill="#111"/>`;
+ }else if(['pilot','buzzer'].includes(c)){s+=L(x,y,x,y+20)+CO(x,y+32,12)
+  +L(x-8,y+24,x+8,y+40,'#111',1)+L(x+8,y+24,x-8,y+40,'#111',1)+L(x,y+44,x,y+70);
+ }else{s+=R(x-20,y+22,40,26,'#fff','#111',1.3,2)+T(x,y+39,CATS[c].t,{s:9,w:700,m:1})
+  +L(x,y,x,y+22)+L(x,y+48,x,y+70)}
+ return s}
+
+/* ============ 12. واجهة التابلو ============ */
+let FG={},CLASH=new Set();
+function clashes(){CLASH=new Set();
+ const rows={};P.dev.filter(d=>!CATS[d.cat].ext).forEach(d=>(rows[d.row]=rows[d.row]||[]).push(d));
+ Object.values(rows).forEach(a=>{a.sort((x,y)=>x.pos-y.pos);
+  for(let i=1;i<a.length;i++){const pv=a[i-1];
+   if(a[i].pos<pv.pos+Math.max(1,MW(pv))){CLASH.add(a[i].id);CLASH.add(pv.id)}}})}
+function face(){
+ const S=2.6,MWpx=17.5*S,MH=45*S,pad=28,rows=P.meta.rows,mods=P.meta.mods;
+ const W=mods*MWpx+pad*2+34,rowH=MH+72,H=rows*rowH+pad*2+62;
+ FG={S,MWpx,MH,pad,rows,mods,rowH,W,H,top:46};clashes();
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <rect width="${W}" height="${H}" fill="#fff"/>`+R(6,6,W-12,H-12,'#fafbfc','#333',1.6,10);
+ s+=T(W/2,28,P.meta.name+' — واجهة التابلو',{s:13,w:700});
+ for(let r=1;r<=rows;r++){const y=46+(r-1)*rowH;
+  s+=R(pad,y,mods*MWpx+24,MH,'#eef1f4','#8a949e',1.2,3)
+   +L(pad,y+MH/2,pad+mods*MWpx+24,y+MH/2,'#c3cad1',6)
+   +T(pad-10,y+MH/2,'صف '+r,{s:10,f:'#666',a:'end'});
+  for(let m=0;m<=mods;m++)s+=L(pad+12+m*MWpx,y+MH+2,pad+12+m*MWpx,y+MH+7,'#b8c0c8',1);
+  // شريط الملصقات المحفورة أسفل الصف
+  s+=R(pad+12,y+MH+10,mods*MWpx,34,'#f8fafb','#9aa4ad',1,2);
+  P.dev.filter(d=>d.row===r&&!CATS[d.cat].ext).sort((a,b)=>a.pos-b.pos).forEach(d=>{
+   const x=pad+12+(Math.max(1,d.pos)-1)*MWpx,w=Math.max(1,MW(d))*MWpx,cc=CATS[d.cat].c,dk=isDark(cc);
+   const st=[spec(d),d.poles>1?d.poles+'P':''].filter(Boolean).join(' / ');
+   s+=`<g class="mod" data-id="${d.id}" style="cursor:pointer">`
+    +R(x+1,y+4,w-2,MH-8,cc,'#5a636c',1,2)+mod(d,x+1,y+4,w-2,MH-8,dk)+'</g>';
+   if(CLASH.has(d.id))s+=R(x+1,y+4,w-2,MH-8,'none','#ff2d20',2.4,2).replace('/>',' stroke-dasharray="5 3"/>');
+   if(d.id===SEL)s+=R(x-2,y+1,w+4,MH-2,'none','#22d3ee',2.6,4);
+   // ملصق تحت القطعة
+   s+=R(x+1,y+MH+11,w-2,32,'#fff','#8a949e',.9,1.5)
+    +T(x+w/2,y+MH+22,d.tag,{s:9.5,w:700,m:1,f:CLASH.has(d.id)?'#c01d12':'#111'})
+    +T(x+w/2,y+MH+31,(d.load||CATS[d.cat].ar).slice(0,Math.max(6,Math.round(w/5.2))),{s:6.8,f:'#444'})
+    +T(x+w/2,y+MH+40,st,{s:7,f:'#0b6bcb',m:1})})}
+ s+=T(W/2,H-16,`${P.meta.site} · ${P.meta.sys===3?'400V 3P+N':'230V 1P+N'} · رئيسي ${P.meta.main}A · ${P.meta.date}`,{s:9.5,f:'#666'});
+ return s+'</svg>'}
+
+function mod(d,x,y,w,h,dk){const c=d.cat;let s='';const fw=dk?'#eaf0f5':'#0f1720';
+ if(c==='vprot'||c==='meter'){s+=R(x+3,y+6,w-6,h*.42,'#000','#333',1,2)
+  +T(x+w/2,y+h*.34,c==='meter'?'kWh':'230',{s:11,w:700,f:'#ff4131',m:1})
+  +T(x+w/2,y+h*.62,'SET ▲ ▼',{s:6.5,f:'#888'})+R(x+4,y+h-14,w-8,10,'#151515','#333',.8,2)}
+ else if(c==='spd'||c==='dcspd'){s+=R(x+3,y+6,w-6,h*.3,'#f6f8fa','#9aa4ad',.8,2)
+  +C(x+w/2,y+6+h*.15,3.2,'#22a95b')+T(x+w/2,y+h*.62,c==='dcspd'?'DC':'SPD',{s:7,w:700,f:'#333'})
+  +T(x+w/2,y+h*.78,'40kA',{s:6,f:'#666',m:1})}
+ else if(c==='fire'){s+=`<path d="M${x+w/2} ${y+h*.68} q-11 -8 -4 -18 q1.5 5 5 6 q-4 -10 5 -16 q-1 10 7 15 q5 8 -1 13 z" fill="#ffd9d3"/>`
+  +T(x+w/2,y+h-6,'FIRE',{s:7,w:700,f:'#ffd9d3',m:1})}
+ else if(c==='changeover'||c==='ats'){s+=CO(x+w/2,y+h*.42,Math.min(w,h)*.22,'#e8dfc8',2.4)
+  +L(x+w/2,y+h*.42,x+w/2-8,y+h*.42-10,'#e8dfc8',3)
+  +T(x+w/2,y+14,(d.poslbl||'1-0-2').split('-').join(' · ').slice(0,16),{s:6.5,f:'#e8dfc8'})
+  +T(x+w/2,y+h-7,'CHANGEOVER',{s:6,f:'#cbbf9e',m:1})}
+ else if(c==='fuse'||c==='dcfuse'){s+=L(x+w/2,y+4,x+w/2,y+h-4,'#fff',2.4)
+  +L(x+3,y+h*.62,x+w-3,y+h*.38,'#fff',2)+T(x+w/2,y+h-6,'FU',{s:6.5,w:700,f:'#fff'})}
+ else if(['pushbutton','estop','pilot','selector','buzzer'].includes(c)){
+  s+=CO(x+w/2,y+h*.4,Math.min(w,h)*.24,c==='estop'?'#ffd2cd':'#dfe7ee',2.2)
+   +T(x+w/2,y+h-8,CATS[c].t,{s:7,w:700,f:dk?'#dfe7ee':'#111',m:1})}
+ else if(['contactor','overload','relay','timer','vfd','plc','psu','phaserelay','softstarter','thermostat'].includes(c)){
+  s+=R(x+4,y+8,w-8,h*.32,dk?'#39434f':'#c9d2da','#0004',.8,2)
+   +T(x+w/2,y+h*.24+8,CATS[c].t,{s:8,w:700,f:dk?'#dfe7ee':'#20293a',m:1})
+   +T(x+w/2,y+h-8,(d.model||'').slice(0,10),{s:6,f:dk?'#aebac6':'#333'})}
+ else{const n=Math.max(1,MW(d));
+  for(let p=0;p<n;p++){const cx=x+(w/n)*(p+.5),bw=Math.min(11,w/n/1.8);
+   s+=R(cx-bw/2,y+h*.34,bw,h*.3,dk?'#3a4550':'#111a24','#0006',.6,1.5)+L(cx,y+h*.36,cx,y+h*.46,'#fff',1.6)}
+  s+=T(x+w/2,y+13,(d.brand==='أخرى'?'':d.brand||'').slice(0,8),{s:6.5,f:fw,w:600})+T(x+w/2,y+h-7,spec(d),{s:8,w:700,f:fw,m:1})}
+ return s}
+
+/* ============ 13. المخطط الأحادي ============ */
+function titleBlock(W,H,no){const w=252,h=58,x=W-24-w,y=H-24-h;
+ return R(x,y,w,h,'#fff','#333',1.3)+L(x,y+20,x+w,y+20,'#333',1)+L(x+w*.62,y,x+w*.62,y+h,'#333',1)
+  +T(x+w*.31,y+14,'iCOOL Trading & Contracting',{s:9.5,w:700})+T(x+w*.81,y+14,no,{s:10,w:700,m:1})
+  +T(x+w*.31,y+34,(P.meta.name||'').slice(0,26),{s:9})+T(x+w*.31,y+48,(P.meta.site||'').slice(0,26),{s:8.5,f:'#555'})
+  +T(x+w*.81,y+34,P.meta.date,{s:9,m:1})+T(x+w*.81,y+48,'Rev. 01',{s:8.5,f:'#555',m:1})}
+
+function sld(){
+ const{pos,kids,width}=layout(178),{by}=tree();
+ const dep=Math.max(...Object.values(pos).map(p=>p.d));
+ const RH=162,padX=110,padY=120,W=Math.max(width+padX*2,760),H=(dep+1)*RH+padY+130;
+ const X=id=>padX+pos[id].x+40,Y=id=>padY+pos[id].d*RH;
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <rect width="${W}" height="${H}" fill="#fff"/>`+R(10,10,W-20,H-20,'none','#333',1.4);
+ s+=T(26,40,P.meta.name+' — المخطط الأحادي الخطي',{s:15,w:700,a:'start'})
+  +T(26,58,`${P.meta.site} · ${P.meta.sys===3?'3P+N 400/230V':'1P+N 230V'} · تأريض ${P.meta.earth}`,{s:10,f:'#555',a:'start'});
+ const links=[];
+ (function walk(id){(kids[id]||[]).forEach(d=>{
+  const x=X(d.id),y=Y(d.id);
+  if(id!=='SRC'){const px=X(id),py=Y(id)+70;
+   s+=L(px,py,px,py+24,'#111',1.6)+L(px,py+24,x,py+24,'#111',1.6)+L(x,py+24,x,y,'#111',1.6);
+   if(Math.abs(x-px)>2)s+=C(px,py+24,2.4)}
+  else if(!CATS[d.cat].ext&&CATS[d.cat].g!=='aux'&&CATS[d.cat].g!=='hmi')s+=L(x,y-30,x,y,'#111',1.6);
+  s+=sym(d,x,y);
+  const info=[d.tag,d.load||CATS[d.cat].ar,[d.brand!=='أخرى'?d.brand:'',d.model].filter(Boolean).join(' '),
+   [spec(d),d.poles>1?d.poles+'P':'',['mcb','mccb','rcbo'].includes(d.cat)&&d.ka?d.ka+'kA':''].filter(Boolean).join(' '),
+   ['changeover','ats'].includes(d.cat)?'مواضع: '+d.poslbl:''].filter(Boolean);
+  s+=T(x+26,y+13,info[0],{s:11,w:700,a:'start',m:1});
+  info.slice(1).forEach((t,i)=>s+=T(x+26,y+26+i*10.5,String(t).slice(0,24),{s:8,f:'#444',a:'start'}));
+  if(d.amp&&!CATS[d.cat].ext)s+=T(x-7,y-8,cableFor(d.amp)+'mm²',{s:8,f:'#0b6bcb',a:'end',m:1});
+  // المصدر الثاني
+  d.srcs.slice(1).forEach(sid=>{if(!by[sid]||!pos[sid])return;
+   links.push([X(sid),Y(sid)+70,x,y])});
+  const noOut=['load','motor','battery','fire','fan','socket','blank','terminal','pilot','buzzer',
+   'pushbutton','estop','selector','thermostat','relay','timer','phaserelay','plc','psu','meter','ct'];
+  if(!(kids[d.id]||[]).length&&!noOut.includes(d.cat)){
+   s+=L(x,y+70,x,y+90,'#111',1.6)+`<path d="M${x-6} ${y+90} l6 10 l6 -10 z" fill="#111"/>`}
+  walk(d.id)})})('SRC');
+ // خطوط المصادر الثانية
+ links.forEach(([x1,y1,x2,y2])=>{const my=y2-16;
+  s+=L(x1,y1,x1,my,'#b3261e',1.5,'6 3')+L(x1,my,x2+16,my,'#b3261e',1.5,'6 3')
+   +L(x2+16,my,x2+16,y2,'#b3261e',1.5,'6 3')+L(x2+16,y2,x2+12,y2+4,'#b3261e',1.5)
+   +C(x1,y1,2.4,'#b3261e')});
+ if(links.length)s+=T(26,H-32,'— — —  خط أحمر متقطّع: المصدر الثاني لمفتاح التحويل',{s:9,f:'#b3261e',a:'start'});
+ s+=titleBlock(W,H,'SLD-01');
+ return s+'</svg>'}
+
+/* ============ 14. مخطط التوصيل ============ */
+function wiring(){
+ const{pos,kids,width}=layout(150);
+ const dep=Math.max(...Object.values(pos).map(p=>p.d));
+ const RH=150,padX=110,padY=126,W=Math.max(width+padX*2,760),H=(dep+1)*RH+padY+130;
+ const X=id=>padX+pos[id].x+40,Y=id=>padY+pos[id].d*RH;
+ const three=P.meta.sys===3,by2={};P.dev.forEach(d=>by2[d.id]=d);
+ const rails=three?[['L1','#8a5a2b'],['L2','#1c1f24'],['L3','#8d949c'],['N','#3b82f6'],['PE','#22a95b']]
+  :[['L','#8a5a2b'],['N','#3b82f6'],['PE','#22a95b']];
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <rect width="${W}" height="${H}" fill="#fff"/>`+R(10,10,W-20,H-20,'none','#333',1.4);
+ s+=T(26,36,P.meta.name+' — مخطط التوصيل',{s:14,w:700,a:'start'});
+ rails.forEach((r,i)=>{const y=52+i*15;s+=L(40,y,W-40,y,r[1],r[0]==='PE'?2.6:3)
+  +T(34,y+4,r[0],{s:9.5,w:700,f:r[1],a:'end',m:1})});
+ const rY=n=>52+rails.findIndex(r=>r[0]===n)*15,NY=rY('N'),PEY=rY('PE'),LY=rY(three?'L1':'L');
+ (function walk(id){(kids[id]||[]).forEach(d=>{
+  const x=X(d.id),y=Y(d.id),p=Math.max(1,d.poles),gap=12,bw=Math.max(56,p*gap+30);
+  const pp=id==='SRC'?p:Math.max(1,by2[id].poles),px=X(id),py=id==='SRC'?0:Y(id)+62;
+  for(let i=0;i<p;i++){const cx=x-((p-1)*gap)/2+i*gap;
+   const wc=i<(three?3:1)?rails[i][1]:'#3b82f6';
+   if(id==='SRC'){const ry=i<(three?3:1)?LY+i*15:NY;s+=L(cx,ry,cx,y,wc,2)+C(cx,ry,2.6,wc)}
+   else{const sx=px-((pp-1)*gap)/2+Math.min(i,pp-1)*gap;
+    s+=L(sx,py,sx,py+18,wc,2)+L(sx,py+18,cx,py+18,wc,2)+L(cx,py+18,cx,y,wc,2)}}
+  s+=R(x-bw/2,y,bw,62,'#fff','#111',1.5,3)+R(x-bw/2,y,bw,15,CATS[d.cat].c,'#111',1,0)
+   +T(x,y+11,d.tag,{s:9.5,w:700,f:isDark(CATS[d.cat].c)?'#fff':'#111',m:1})
+   +T(x,y+32,(d.model||CATS[d.cat].ar).slice(0,13),{s:7.5,f:'#333'})
+   +T(x,y+45,spec(d)+(d.poles>1?'/'+d.poles+'P':''),{s:9,w:700,m:1})
+   +T(x,y+57,(d.load||'').slice(0,15),{s:7,f:'#666'});
+  for(let i=0;i<p;i++){const cx=x-((p-1)*gap)/2+i*gap;
+   s+=T(cx,y-4,String(1+i*2),{s:7,f:'#0b6bcb',m:1})+T(cx,y+72,String(2+i*2),{s:7,f:'#0b6bcb',m:1})}
+  if(d.amp)s+=T(x+bw/2+5,y+30,cableFor(d.amp)+'mm²',{s:7.5,f:'#0b6bcb',a:'start',m:1});
+  if(!(kids[d.id]||[]).length)s+=L(x,y+62,x,y+86,'#8a5a2b',2)
+   +R(x-32,y+86,64,24,'#f6f8fa','#111',1.3,3)+T(x,y+101,(d.load||'حمل').slice(0,15),{s:8})
+   +L(x+36,PEY,x+36,y+98,'#22a95b',1.6,'5 3')+L(x+32,y+98,x+36,y+98,'#22a95b',1.6);
+  walk(d.id)})})('SRC');
+ s+=T(26,H-32,'ألوان الموصلات حسب IEC 60446 · الأطراف 1-2 / 3-4 / 5-6',{s:9,f:'#777',a:'start'})
+  +titleBlock(W,H,'WD-01');
+ return s+'</svg>'}
+
+/* ============ 15. دارة التحكم السلّمية ============ */
+const SCH={
+dol:{n:'تشغيل مباشر DOL لمحرك',r:[
+ {c:'دارة التشغيل والإيقاف',e:[['nc','S0','إيقاف'],['par',[[['pbno','S1','تشغيل']],[['no','KM1','تثبيت ذاتي']]]],['nc','F2','أوفرلود'],['coil','KM1','كونتاكتور المحرك']]},
+ {c:'إشارة التشغيل',e:[['no','KM1',''],['lamp','H1','أخضر — يعمل']]},
+ {c:'إشارة العطل',e:[['no','F2','97-98'],['lamp','H2','أحمر — عطل']]}]},
+rev:{n:'تشغيل باتجاهين (أمام/خلف)',r:[
+ {c:'الاتجاه الأمامي',e:[['nc','S0','إيقاف'],['par',[[['pbno','S1','أمام']],[['no','KM1','تثبيت']]]],['nc','KM2','تعاشق'],['nc','F2','أوفرلود'],['coil','KM1','أمام']]},
+ {c:'الاتجاه الخلفي',e:[['nc','S0','إيقاف'],['par',[[['pbno','S2','خلف']],[['no','KM2','تثبيت']]]],['nc','KM1','تعاشق'],['nc','F2','أوفرلود'],['coil','KM2','خلف']]},
+ {c:'إشارات',e:[['no','KM1',''],['lamp','H1','أمام']]},
+ {c:'',e:[['no','KM2',''],['lamp','H2','خلف']]}]},
+sd:{n:'ستار - دلتا لمحرك',r:[
+ {c:'التشغيل',e:[['nc','S0','إيقاف'],['par',[[['pbno','S1','تشغيل']],[['no','KM1','تثبيت']]]],['nc','F2','أوفرلود'],['coil','KM1','رئيسي']]},
+ {c:'وضع النجمة',e:[['no','KM1',''],['nctimer','KT1','تأخير'],['nc','KM3','تعاشق'],['coil','KM2','نجمة']]},
+ {c:'التايمر',e:[['no','KM1',''],['coil','KT1','تايمر 5-10 ث']]},
+ {c:'وضع المثلث',e:[['no','KM1',''],['notimer','KT1','بعد التأخير'],['nc','KM2','تعاشق'],['coil','KM3','مثلث']]},
+ {c:'إشارة',e:[['no','KM3',''],['lamp','H1','يعمل مثلث']]}]},
+pump:{n:'مضخة يدوي/آلي مع عوّامة',r:[
+ {c:'الوضع اليدوي',e:[['no','S1','يدوي'],['nc','F2','أوفرلود'],['coil','KM1','المضخة']]},
+ {c:'الوضع الآلي',e:[['no','S1','آلي'],['no','BL','عوّامة'],['nc','F2','أوفرلود'],['coil','KM1','المضخة']]},
+ {c:'إشارة',e:[['no','KM1',''],['lamp','H1','المضخة تعمل']]},
+ {c:'إنذار جفاف',e:[['nc','BL','عوّامة سفلى'],['lamp','H2','نقص ماء']]}]},
+ats:{n:'تحكم تحويل دولة/مولّد',r:[
+ {c:'مراقبة الشبكة',e:[['no','KP1','جهد الدولة سليم'],['nc','KM2','تعاشق'],['coil','KM1','كونتاكتور الدولة']]},
+ {c:'تشغيل المولّد',e:[['nc','KP1','فقد الدولة'],['notimer','KT1','تأخير 5 ث'],['coil','KG','أمر تشغيل المولّد']]},
+ {c:'تحويل للمولّد',e:[['no','KP2','جهد المولّد سليم'],['nc','KM1','تعاشق'],['coil','KM2','كونتاكتور المولّد']]},
+ {c:'إشارات',e:[['no','KM1',''],['lamp','H1','على الدولة']]},
+ {c:'',e:[['no','KM2',''],['lamp','H2','على المولّد']]}]},
+vfd:{n:'تشغيل عبر مغيّر تردد VFD',r:[
+ {c:'أمر التشغيل إلى مدخل VFD',e:[['nc','S0','إيقاف'],['par',[[['pbno','S1','تشغيل']],[['no','K1','تثبيت']]]],['nc','S9','طوارئ'],['coil','K1','ريلاي أمر DI1']]},
+ {c:'إشارة جاهزية',e:[['no','K1',''],['lamp','H1','أمر تشغيل']]},
+ {c:'إشارة عطل من VFD',e:[['no','U1','تماس عطل'],['lamp','H2','عطل VFD']]}]}};
+
+Object.entries(SCH).forEach(([k,v])=>$('ladSel').add(new Option(v.n,k)));
+$('ladGo').onclick=()=>{$('ladOut').innerHTML=ladder($('ladSel').value)};
+
+function el(t,x,y,tag,note,bl){const w=64;let s='';
+ const wire=(a,b)=>L(a,y,b,y,'#111',1.5);
+ if(t==='no'||t==='pbno'){s+=wire(x,x+22)+L(x+22,y-9,x+22,y+9)+L(x+42,y-9,x+42,y+9)+wire(x+42,x+w);
+  if(t==='pbno')s+=L(x+22,y-9,x+42,y-15,'#111',1.2)+L(x+32,y-13,x+32,y-20,'#111',1.2)+C(x+32,y-22,2.5)}
+ else if(t==='nc'||t==='pbnc'){s+=wire(x,x+22)+L(x+22,y-9,x+22,y+9)+L(x+42,y-9,x+42,y+9)
+  +L(x+18,y+9,x+46,y-9,'#111',1.2)+wire(x+42,x+w);
+  if(t==='pbnc')s+=L(x+32,y-11,x+32,y-20,'#111',1.2)+C(x+32,y-22,2.5)}
+ else if(t==='notimer'){s+=wire(x,x+22)+L(x+22,y-9,x+22,y+9)+L(x+42,y-9,x+42,y+9)+wire(x+42,x+w)
+  +`<path d="M${x+22} ${y-13} q10 -8 20 0" fill="none" stroke="#111" stroke-width="1.1"/>`}
+ else if(t==='nctimer'){s+=wire(x,x+22)+L(x+22,y-9,x+22,y+9)+L(x+42,y-9,x+42,y+9)
+  +L(x+18,y+9,x+46,y-9,'#111',1.2)+wire(x+42,x+w)
+  +`<path d="M${x+22} ${y-13} q10 -8 20 0" fill="none" stroke="#111" stroke-width="1.1"/>`}
+ else if(t==='coil'){s+=wire(x,x+20)+CO(x+32,y,12)+wire(x+44,x+w)+T(x+32,y+4,'',{s:8})}
+ else if(t==='lamp'){s+=wire(x,x+20)+CO(x+32,y,12)+L(x+24,y-8,x+40,y+8,'#111',1.1)
+  +L(x+40,y-8,x+24,y+8,'#111',1.1)+wire(x+44,x+w)}
+ else s+=wire(x,x+w);
+ if(tag)s+=T(x+32,bl?y+28:y-26,tag,{s:9,w:700,m:1});
+ if(note)s+=T(x+32,bl?y+40:y+30,String(note).slice(0,16),{s:7.5,f:'#555'});
+ return s}
+
+function ladder(k){const sc=SCH[k];const EW=70,PW=104,rowH=112,left=120,right=70;
+ let maxW=0;sc.r.forEach(r=>{let n=0;r.e.forEach(e=>n+=e[0]==='par'?PW:EW);maxW=Math.max(maxW,n)});
+ const W=left+maxW+right+180,H=100+sc.r.length*rowH+90;
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <rect width="${W}" height="${H}" fill="#fff"/>`+R(10,10,W-20,H-20,'none','#333',1.4);
+ s+=T(26,38,sc.n+' — دارة التحكم',{s:14,w:700,a:'start'})
+  +T(26,56,'تغذية التحكم 230V عبر قاطع 6A · الأرقام حسب IEC 61346',{s:9.5,f:'#555',a:'start'});
+ const y0=100,xL=left-40,xN=left+maxW+40;
+ s+=L(xL,y0-16,xL,y0+sc.r.length*rowH-30,'#8a5a2b',3)+T(xL,y0-24,'L',{s:11,w:700,f:'#8a5a2b',m:1})
+  +L(xN,y0-16,xN,y0+sc.r.length*rowH-30,'#3b82f6',3)+T(xN,y0-24,'N',{s:11,w:700,f:'#3b82f6',m:1});
+ sc.r.forEach((r,ri)=>{const y=y0+ri*rowH+20;let x=left;
+  s+=T(26,y+4,String(ri+1).padStart(2,'0'),{s:10,w:700,f:'#999',a:'start',m:1});
+  if(r.c)s+=T(26,y+18,r.c.slice(0,14),{s:8,f:'#888',a:'start'});
+  s+=L(xL,y,left,y,'#111',1.5);
+  r.e.forEach(e=>{
+   if(e[0]==='par'){const br=e[1],x1=x+12,x2=x+PW-12;
+    s+=L(x,y,x1,y,'#111',1.5);
+    br.forEach((b,bi)=>{const by=y+(bi===0?-26:26);
+     s+=L(x1,y,x1,by,'#111',1.4)+L(x1,by,x1+8,by,'#111',1.4);
+     let bx=x1+8;b.forEach(be=>{s+=el(be[0],bx,by,be[1],be[2],bi===1);bx+=EW});
+     s+=L(bx,by,x2,by,'#111',1.4)+L(x2,by,x2,y,'#111',1.4)});
+    s+=L(x2,y,x+PW,y,'#111',1.5);x+=PW}
+   else{s+=el(e[0],x,y,e[1],e[2]);x+=EW}});
+  s+=L(x,y,xN,y,'#111',1.5)});
+ s+=T(26,H-32,'الرموز: ┤├ تماس مفتوح · ┤/├ تماس مغلق · ○ ملف · ⊗ لمبة إشارة',{s:9,f:'#777',a:'start'})
+  +titleBlock(W,H,'CC-01');
+ return s+'</svg>'}
+
+/* ============ 16. القوائم ============ */
+function labels(){return [...P.dev].filter(d=>!CATS[d.cat].ext).sort((a,b)=>a.row-b.row||a.pos-b.pos)
+ .map(d=>`<div class="lbl" style="width:${Math.max(1,MW(d))*44}px"><b>${E(d.tag)}</b>
+  <s>${E((d.load||CATS[d.cat].ar).slice(0,24))}</s>
+  <s style="font-family:'JetBrains Mono',monospace">${E(spec(d)+(d.poles>1?' '+d.poles+'P':''))}</s></div>`).join('')}
+
+function table(){const by={};P.dev.forEach(d=>by[d.id]=d);
+ let h=`<tr><th>الوسم</th><th>الصف/الموقع</th><th>النوع</th><th>الماركة والموديل</th><th>المواصفة</th>
+  <th>المصدر</th><th>الكابل</th><th>الوظيفة</th></tr>`;
+ [...P.dev].sort((a,b)=>a.row-b.row||a.pos-b.pos).forEach(d=>{
+  h+=`<tr><td class="mono"><b>${E(d.tag)}</b></td>
+   <td class="mono">${CATS[d.cat].ext?'خارجي':d.row+'/'+d.pos}</td><td>${CATS[d.cat].ar}</td>
+   <td>${E((d.brand==='أخرى'?'':d.brand+' ')+d.model)}</td>
+   <td class="mono">${E(spec(d)+(d.poles>1?' '+d.poles+'P':''))}</td>
+   <td class="mono">${d.srcs.map(s=>by[s]?by[s].tag:'').filter(Boolean).join(' + ')||'—'}</td>
+   <td class="mono">${d.amp?cableFor(d.amp)+'mm²':'—'}</td><td>${E(d.load)}</td></tr>`});
+ return h}
+
+function boq(){const g={};P.dev.filter(d=>!CATS[d.cat].ext).forEach(d=>{
+  const k=[CATS[d.cat].ar,d.brand,d.model,d.poles+'P',spec(d)].join('|');g[k]=(g[k]||0)+1});
+ let h=`<tr><th>#</th><th>البند</th><th>الماركة</th><th>الموديل</th><th>المواصفة</th><th>الكمية</th></tr>`;
+ Object.entries(g).forEach(([k,n],i)=>{const[a,b,c,p,r]=k.split('|');
+  h+=`<tr><td class="mono">${i+1}</td><td>${E(a)}</td><td>${E(b==='أخرى'?'—':b)}</td>
+   <td class="mono">${E(c||'—')}</td><td class="mono">${E(p+' '+r)}</td><td class="mono"><b>${n}</b></td></tr>`});
+ return h}
+
+/* ============ 17. الفحص ============ */
+function check(){const out=[],by={};P.dev.forEach(d=>by[d.id]=d);
+ const prot=['mcb','mccb','rcbo','fuse','dcfuse'],main=+P.meta.main;
+ P.dev.forEach(d=>{const p=by[d.srcs[0]];
+  if(p&&prot.includes(d.cat)&&prot.includes(p.cat)&&+d.amp&&+p.amp&&+d.amp>+p.amp)
+   out.push(['warn',`${d.tag} (${d.amp}A) أكبر من مصدره ${p.tag} (${p.amp}A) — التنسيق الانتقائي غير محقق`]);
+  if(['changeover','ats'].includes(d.cat)&&d.srcs.length<2)
+   out.push(['warn',`${d.tag}: مفتاح تحويل بمصدر واحد فقط — حدّد المصدر الثاني`]);
+  if(['mcb','rcbo'].includes(d.cat)&&+d.amp>=32&&+d.ka<6)
+   out.push(['warn',`${d.tag}: قدرة قطع ${d.ka}kA منخفضة لتيار ${d.amp}A`]);
+  if(!d.srcs.length&&!CATS[d.cat].ext&&!['fire','fan','socket','blank','terminal'].includes(d.cat))
+   out.push(['warn',`${d.tag} بلا مصدر تغذية محدّد`]);
+  if(d.cat==='contactor'&&!P.dev.some(x=>x.cat==='overload'&&x.srcs.includes(d.id)))
+   out.push(['warn',`${d.tag}: كونتاكتور بلا حماية أوفرلود خلفه`]);});
+ const co=P.dev.filter(d=>['changeover','ats'].includes(d.cat));
+ if(co.length)out.push(['ok',`مفاتيح التحويل: ${co.map(c=>c.tag+' ('+c.poslbl+')').join('، ')} — تأكّد من التعاشق الميكانيكي ومنع التوازي بين المصادر`]);
+ if(P.dev.some(d=>d.cat==='pv')&&!P.dev.some(d=>d.cat==='dcspd'))
+  out.push(['warn','جانب DC بلا مانعة صواعق DC — مطلوبة حسب IEC 61643-31']);
+ if(P.dev.some(d=>['grid','generator'].includes(d.cat))&&!P.dev.some(d=>d.cat==='spd'))
+  out.push(['warn','لا توجد مانعة صواعق AC على المداخل']);
+ if(P.meta.type!=='control'&&!P.dev.some(d=>['rcbo','rccb'].includes(d.cat)))
+  out.push(['warn','لا يوجد قاطع تفاضلي 30mA لدارات المآخذ حسب IEC 60364-4-41']);
+ if(!P.dev.some(d=>d.cat==='fire')&&['solar','ats'].includes(P.meta.type))
+  out.push(['warn','يُنصح بوحدة إطفاء تلقائي داخل اللوحة']);
+ const u={};P.dev.filter(d=>!CATS[d.cat].ext).forEach(d=>u[d.row]=(u[d.row]||0)+MW(d));
+ Object.entries(u).forEach(([r,n])=>{if(n>P.meta.mods)
+  out.push(['warn',`الصف ${r} يحتاج ${n} وحدة والمتاح ${P.meta.mods}`])});
+ if(!out.some(o=>o[0]==='warn'))out.push(['ok','لا توجد ملاحظات — التصميم سليم حسب التدقيق الآلي']);
+ out.push(['ok',`الوحدات المستعملة: ${Object.values(u).reduce((a,b)=>a+b,0)} من ${P.meta.rows*P.meta.mods}`]);
+ return out.map(([t,m])=>`<div class="${t}">${E(m)}</div>`).join('')}
+
+/* ============ 18. التشغيل ============ */
+function draw(){if(!P.dev.length)return;meta();seg();
+ try{$('faceOut').innerHTML=face();$('sldOut').innerHTML=sld();$('wireOut').innerHTML=wiring();
+  $('lblOut').innerHTML=labels();$('tblOut').innerHTML=table();$('boqOut').innerHTML=boq();
+  $('chkOut').innerHTML=check();$('shopOut').innerHTML=shop()}
+ catch(e){console.error(e);$('chkOut').innerHTML='<div class="warn">خطأ: '+E(e.message)+'</div>'}}
+function dl(id,n){const b=new Blob([$(id).innerHTML],{type:'image/svg+xml'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n+'.svg';a.click()}
+
+$('btnSave').onclick=async()=>{meta();try{await store.set('panel:'+P.meta.name,JSON.stringify(P));
+ $('saveMsg').innerHTML='<div class="ok">تم الحفظ: '+E(P.meta.name)+'</div>'}
+ catch(e){$('saveMsg').innerHTML='<div class="warn">تعذّر الحفظ: '+E(e.message)+'</div>'}};
+$('btnLoad').onclick=async()=>{try{const l=await store.list('panel:');
+ if(!l||!l.keys.length)return $('saveMsg').innerHTML='<div class="warn">لا توجد مشاريع محفوظة</div>';
+ const k=l.keys[l.keys.length-1].replace('panel:','');
+ P=JSON.parse((await store.get('panel:'+k)).value);
+ $('mName').value=P.meta.name;$('mSite').value=P.meta.site;$('mType').value=P.meta.type;
+ $('mSys').value=P.meta.sys;$('mMain').value=P.meta.main;$('mRows').value=P.meta.rows;
+ $('mMods').value=P.meta.mods;cur=0;go(1);wiz()}
+ catch(e){$('saveMsg').innerHTML='<div class="warn">تعذّر الفتح: '+E(e.message)+'</div>'}};
+$('btnJson').onclick=()=>{meta();const b=new Blob([JSON.stringify(P,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='panel.json';a.click()};
+
+/* ============ 19. محرّر الواجهة التفاعلي ============ */
+let SEL=null,GRAB=false,drag=null;
+const byId=id=>P.dev.find(d=>d.id===id);
+function renderFace(){$('faceOut').innerHTML=face()}
+
+Object.entries(G).forEach(([k,v])=>$('shGrp').add(new Option(v,k)));
+BRANDS.forEach(b=>$('shBrand').add(new Option(b,b)));
+function shCats(){const g=$('shGrp').value;$('shCatSel').innerHTML='';
+ Object.entries(CATS).filter(([,v])=>v.g===g).forEach(([k,v])=>$('shCatSel').add(new Option(v.ar,k)))}
+function shSeries(){const b=$('shBrand').value,c=$('shCatSel').value,e=$('shSeries'),old=e.value;
+ e.innerHTML='';e.add(new Option('— يدوي —',''));((DB[b]&&DB[b][c])||[]).forEach(m=>e.add(new Option(m,m)));
+ if([...e.options].some(o=>o.value===old))e.value=old}
+$('shGrp').onchange=()=>{shCats();shSeries()};
+$('shBrand').onchange=shSeries;$('shCatSel').onchange=shSeries;
+
+function openSheet(id){const d=byId(id);if(!d)return;SEL=id;
+ $('shTag').textContent=d.tag;$('shCat').textContent=CATS[d.cat].ar;
+ $('shGrp').value=CATS[d.cat].g;shCats();$('shCatSel').value=d.cat;
+ $('shBrand').value=BRANDS.includes(d.brand)?d.brand:'أخرى';shSeries();
+ $('shSeries').value=[...$('shSeries').options].some(o=>o.value===d.model)?d.model:'';
+ $('shPoles').value=d.poles;$('shAmp').value=d.amp;$('shPos').value=d.pos;
+ $('shMw').value=d.mw||MW(d);$('shLoad').value=d.load;
+ const R=+P.meta.rows||3;$('shRow').innerHTML='';
+ for(let i=1;i<=R;i++)$('shRow').add(new Option('الصف '+i,i));$('shRow').value=d.row;
+ $('sheet').classList.add('on');renderFace()}
+function closeSheet(){$('sheet').classList.remove('on');SEL=null;renderFace()}
+$('shClose').onclick=closeSheet;
+
+function applySheet(redraw){const d=byId(SEL);if(!d)return;
+ d.cat=$('shCatSel').value;d.brand=$('shBrand').value;
+ if($('shSeries').value)d.model=$('shSeries').value;
+ d.poles=+$('shPoles').value;d.amp=$('shAmp').value;
+ d.row=+$('shRow').value;d.pos=Math.max(1,+$('shPos').value||1);
+ d.mw=+$('shMw').value||0;d.load=$('shLoad').value;tag();
+ $('shTag').textContent=d.tag;$('shCat').textContent=CATS[d.cat].ar;
+ redraw?draw():renderFace()}
+['shCatSel','shBrand','shSeries','shPoles','shAmp','shRow','shPos','shMw','shLoad']
+ .forEach(id=>$(id).addEventListener('change',()=>applySheet(false)));
+$('shApply').onclick=()=>{applySheet(true);closeSheet()};
+
+document.querySelectorAll('.mv button').forEach(b=>b.onclick=()=>{
+ const d=byId(SEL);if(!d)return;const m=b.dataset.mv;
+ if(m==='left')d.pos=Math.max(1,d.pos-1);
+ if(m==='right')d.pos=Math.min(P.meta.mods,d.pos+1);
+ if(m==='up')d.row=Math.max(1,d.row-1);
+ if(m==='down')d.row=Math.min(P.meta.rows,d.row+1);
+ $('shRow').value=d.row;$('shPos').value=d.pos;tag();
+ $('shTag').textContent=d.tag;renderFace()});
+
+$('shUnlink').onclick=()=>{const d=byId(SEL);if(!d)return;
+ delete d.box;delete d.px;delete d.py;renderMarks();toast('أُلغي ارتباط '+d.tag+' بالصورة')};
+$('shDup').onclick=()=>{const d=byId(SEL);if(!d)return;toast('تم نسخ '+d.tag);
+ const n=JSON.parse(JSON.stringify(d));n.id='d'+Date.now()+Math.random().toString(36).slice(2,6);
+ n.pos=d.pos+Math.max(1,MW(d));P.dev.splice(P.dev.indexOf(d)+1,0,n);tag();openSheet(n.id)};
+$('shDel').onclick=()=>{const d=byId(SEL);if(!d)return;
+ if($('shDel').dataset.c!==d.id){$('shDel').dataset.c=d.id;
+  $('shDel').textContent='اضغط مرة أخرى للحذف نهائياً';$('shDel').style.background='#8a1c12';
+  setTimeout(()=>{$('shDel').dataset.c='';$('shDel').textContent='حذف القطعة';$('shDel').style.background=''},2600);
+  return}
+ const id=d.id,t=d.tag;$('shDel').dataset.c='';$('shDel').textContent='حذف القطعة';$('shDel').style.background='';
+ P.dev=P.dev.filter(x=>x.id!==id);P.dev.forEach(x=>x.srcs=x.srcs.filter(v=>v!==id));
+ tag();closeSheet();draw();toast('تم حذف '+t)};
+
+/* السحب والضغط على الرسم */
+$('tGrab').onclick=()=>{GRAB=!GRAB;$('tGrab').classList.toggle('act',GRAB);
+ $('faceOut').classList.toggle('grab',GRAB);
+ $('tGrab').textContent=GRAB?'السحب مفعّل — اسحب القطعة':'تفعيل السحب بالإصبع'};
+$('tAuto').onclick=()=>{autoArrange();tag();draw();
+ $('tAuto').textContent='تم الترتيب';setTimeout(()=>$('tAuto').textContent='ترتيب تلقائي للصفوف',1400)};
+
+function autoArrange(){const rows={};
+ P.dev.filter(d=>!CATS[d.cat].ext).forEach(d=>(rows[d.row]=rows[d.row]||[]).push(d));
+ Object.values(rows).forEach(a=>{a.sort((x,y)=>x.pos-y.pos);let c=1;
+  a.forEach(d=>{d.pos=c;c+=Math.max(1,MW(d))})})}
+
+function toPanel(cx,cy){const svg=$('faceOut').querySelector('svg');if(!svg)return null;
+ const r=svg.getBoundingClientRect();
+ const x=(cx-r.left)*FG.W/r.width,y=(cy-r.top)*FG.H/r.height;
+ const row=Math.min(FG.rows,Math.max(1,Math.floor((y-FG.top)/FG.rowH)+1));
+ const pos=Math.min(FG.mods,Math.max(1,Math.round((x-FG.pad-12)/FG.MWpx)+1));
+ return{row,pos}}
+
+const fo=$('faceOut');
+fo.addEventListener('pointerdown',e=>{const g=e.target.closest('g.mod');if(!g)return;
+ drag={id:g.dataset.id,x:e.clientX,y:e.clientY,moved:false}});
+fo.addEventListener('pointermove',e=>{if(!drag)return;
+ if(Math.abs(e.clientX-drag.x)>8||Math.abs(e.clientY-drag.y)>8)drag.moved=true});
+fo.addEventListener('pointerup',e=>{if(!drag)return;const{id,moved}=drag;drag=null;
+ if(moved&&GRAB){const p=toPanel(e.clientX,e.clientY),d=byId(id);
+  if(p&&d){d.row=p.row;d.pos=p.pos;tag()}}
+ openSheet(id)});
+fo.addEventListener('pointercancel',()=>drag=null);
+
+/* ============ 20. إشعار ============ */
+let tmr;function toast(m){const t=$('toast');t.textContent=m;t.style.opacity='1';
+ clearTimeout(tmr);tmr=setTimeout(()=>t.style.opacity='0',3200)}
+
+/* ============ 21. محلّل الوصف (محلي، بلا إنترنت) ============ */
+const RULES=[
+ [/إطفاء|اطفاء|fire\s*ext|حريق/i,'fire',{p:1}],
+ [/هاوس|تحويل|changeover|قلاب/i,'changeover',{p:2,a:63}],
+ [/\bats\b|مبدل|مبدّل|تحويل آلي|أوتوماتيك/i,'ats',{p:4,a:100}],
+ [/مانعة.*(dc|مستمر|ألواح|الواح|شمس)|dc\s*spd|spd\s*dc/i,'dcspd',{p:2}],
+ [/مانعة|صواعق|surge|spd|حماية.*برق/i,'spd',{p:1}],
+ [/حامي|بروتكتور|protector|حماية جهد|فولت.*تيار/i,'vprot',{p:2,a:63}],
+ [/فيوز.*(dc|ألواح|الواح|سلسل|pv)|dc\s*fuse/i,'dcfuse',{p:1,a:15}],
+ [/فيوز|fuse/i,'fuse',{p:1,a:32}],
+ [/قاطع.*(dc|ألواح|الواح|مجموع|pv|شمس)|dc\s*breaker/i,'dcbreaker',{p:2,a:63}],
+ [/تفاضلي|تسرب|rcd|rccb|أرضي حساس/i,'rccb',{p:2,a:63,ma:30}],
+ [/عزل|isolator|رئيسي عام|main switch/i,'isolator',{p:2,a:63}],
+ [/كونتاكتور|contactor/i,'contactor',{p:3,a:25}],
+ [/أوفرلود|اوفرلود|overload|حراري/i,'overload',{p:3,a:25}],
+ [/مراقب.*(طور|أطوار)|phase/i,'phaserelay',{p:1}],
+ [/تايمر|timer|مؤقت/i,'timer',{p:1}],
+ [/ريلاي|relay/i,'relay',{p:1}],
+ [/vfd|مغير تردد|مغيّر تردد|درايف|inverter drive/i,'vfd',{p:3,a:32}],
+ [/plc|متحكم منطقي/i,'plc',{p:1}],
+ [/ثرموستات|thermostat|حرارة/i,'thermostat',{p:1}],
+ [/عداد|kwh|meter/i,'meter',{p:1}],
+ [/لمبة|إشارة|اشارة|pilot|lamp/i,'pilot',{p:1}],
+ [/طوارئ.*زر|زر طوارئ|estop|emergency stop/i,'estop',{p:1}],
+ [/زر|push|button/i,'pushbutton',{p:1}],
+ [/مأخذ|سوكت|socket/i,'socket',{p:1}],
+ [/مروحة|fan|تبريد اللوحة/i,'fan',{p:1}],
+ [/بطاري|battery|ليثيوم/i,'battery',{ext:1}],
+ [/انفرتر|إنفرتر|inverter|deye/i,'inverter',{ext:1}],
+ [/ألواح|الواح|شمسي|شمسية|pv|سلسلة|سترينغ/i,'pv',{ext:1}],
+ [/مولّد|مولد|generator|جنريتر/i,'generator',{ext:1}],
+ [/دولة|edl|شبكة|كهرباء عامة|main supply/i,'grid',{ext:1}],
+ [/محرك|مضخة|motor|pump|ضاغط|compressor/i,'motor',{ext:1}],
+ [/قاطع|breaker|mcb|mccb|بريكر/i,'mcb',{p:2,a:32}]
+];
+const SPLIT=/[،,;\n\u061B]|\s+ثم\s+|\s*\+\s*/;
+const AR2EN=x=>x.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
+function parseDesc(text){
+ const segs=AR2EN(text).split(SPLIT).map(x=>x.trim()).filter(x=>x.length>2);
+ const out=[],heads=[];let n=0;
+ const nid=()=>'d'+(n++)+'_'+Math.random().toString(36).slice(2,6);
+ segs.forEach(seg=>{
+  const hits=[];const taken=[];
+  RULES.forEach(r=>{const m=seg.match(r[0]);if(!m)return;
+   const i=m.index;if(taken.some(t=>Math.abs(t-i)<3))return;taken.push(i);
+   hits.push([i,r[1],r[2]])});
+  if(!hits.length)return;
+  hits.sort((a,b)=>a[0]-b[0]);
+  const qm=seg.match(/(?:عدد\s*)?(\d+)\s*(?:قطع|عدد|x|×)/i);
+  const qtyAll=Math.min(8,qm?+qm[1]:1);
+  const am=seg.match(/(\d{1,3})\s*(?:a\b|أمبير|امبير|أ\b)/i);
+  const pm=seg.match(/(\d)\s*(?:p\b|قطب|أقطاب|فاز)/i);
+  const bm=BRANDS.find(b=>b!=='أخرى'&&new RegExp(b.split(' ')[0],'i').test(seg));
+  hits.forEach(([,cat,df])=>{
+  const qty=hits.length>1?1:qtyAll;
+  for(let q=0;q<qty;q++){
+   if(CATS[cat].ext){const ex=out.find(o=>o.cat===cat);if(ex){heads.push(ex);continue}}
+   const d={id:nid(),cat,brand:bm||'أخرى',model:'',poles:pm?+pm[1]:(df.p||1),
+    amp:am?+am[1]:(df.a||''),curve:['mcb','mccb'].includes(cat)?'C':'',ka:6,ma:df.ma||30,
+    uc:'275V / 1.5kV',imax:cat==='dcspd'?'40kA / 1000V':'40kA / 20kA',
+    row:1,pos:1,mw:0,load:seg.slice(0,44),srcs:[],poslbl:'1-0-2',note:''};
+   if(bm&&DB[bm]&&DB[bm][cat])d.model=DB[bm][cat][0];
+   // ربط تلقائي
+   if(CATS[cat].ext){heads.push(d)}
+   else if(['spd','dcspd','fire','fan','socket','pilot','pushbutton','estop','selector','buzzer'].includes(cat)){
+    const h=heads[heads.length-1];if(h&&cat!=='fire')d.srcs=[h.id]}
+   else if(['changeover','ats'].includes(cat)){
+    const two=heads.splice(Math.max(0,heads.length-2));
+    d.srcs=two.map(x=>x.id);heads.push(d)}
+   else{const h=heads[heads.length-1];
+    if(h){d.srcs=[h.id];heads[heads.length-1]=d}else heads.push(d)}
+   out.push(d)}})});
+ if(!out.length)return 0;
+ // توزيع على الصفوف
+ const mods=+$('mMods').value||12;let r=1,c=1;
+ out.filter(d=>!CATS[d.cat].ext).forEach(d=>{const w=Math.max(1,MW(d));
+  if(c+w-1>mods){r++;c=1}d.row=r;d.pos=c;c+=w});
+ $('mRows').value=Math.max(+$('mRows').value||1,r);
+ P.dev=out;tag();cur=0;meta();go(1);wiz();return out.length}
+
+/* ============ 22. تحديد القطع على الصورة ============ */
+let MKMODE='new';
+$('mkNew').onclick=()=>{MKMODE='new';$('mkNew').classList.add('act');$('mkLink').classList.remove('act');
+ $('linkBox').style.display='none'};
+$('mkLink').onclick=()=>{MKMODE='link';$('mkLink').classList.add('act');$('mkNew').classList.remove('act');
+ $('linkBox').style.display='block';const e=$('mkSel');e.innerHTML='';
+ P.dev.filter(d=>!CATS[d.cat].ext).forEach(d=>e.add(new Option(d.tag+' — '+(d.load||CATS[d.cat].ar).slice(0,24),d.id)))};
+$('mkPick').onclick=()=>$('file').click();
+function renderMarks(){
+ if(img)$('mkImg').src=img;
+ const box=$('marks');box.innerHTML='';
+ P.dev.filter(d=>d.box||d.px!=null).forEach(d=>{
+  const e=document.createElement('div'),on=d.id===SEL;
+  if(d.box){const b=d.box;
+   e.style.cssText=`position:absolute;left:${b.x*100}%;top:${b.y*100}%;width:${b.w*100}%;height:${b.h*100}%;
+    border:2.5px solid ${on?'#22d3ee':'#ff4131'};border-radius:6px;cursor:pointer;
+    background:${on?'#22d3ee22':'#ff413118'};box-shadow:0 0 0 1px #0006`;
+   const l=document.createElement('span');
+   l.style.cssText=`position:absolute;top:-11px;inset-inline-start:-2px;background:${on?'#22d3ee':'#ff4131'};
+    color:#fff;font:700 10px 'JetBrains Mono',monospace;padding:1px 6px;border-radius:5px;white-space:nowrap`;
+   l.textContent=d.tag;e.appendChild(l)}
+  else{e.style.cssText=`position:absolute;left:${d.px*100}%;top:${d.py*100}%;transform:translate(-50%,-50%);
+    background:${on?'#22d3ee':'#ff4131'};color:#fff;border:2px solid #fff;border-radius:8px;padding:3px 7px;
+    font:700 11px 'JetBrains Mono',monospace;box-shadow:0 2px 8px #0008;cursor:pointer`;e.textContent=d.tag}
+  e.onclick=ev=>{ev.stopPropagation();openSheet(d.id);renderMarks()};
+  box.appendChild(e)})}
+
+/* رسم مستطيل التحديد بالإصبع */
+let sel0=null,ghost=null;
+const wrap=$('imgWrap');
+function relPos(e){const r=$('mkImg').getBoundingClientRect();
+ return{x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),
+        y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))}}
+wrap.addEventListener('pointerdown',e=>{if(!img||e.target.closest('#marks>*'))return;
+ sel0=relPos(e);ghost=document.createElement('div');
+ ghost.style.cssText='position:absolute;border:2.5px dashed #22d3ee;background:#22d3ee22;border-radius:6px;pointer-events:none';
+ $('marks').appendChild(ghost);e.preventDefault()});
+wrap.addEventListener('pointermove',e=>{if(!sel0||!ghost)return;const p=relPos(e);
+ const x=Math.min(sel0.x,p.x),y=Math.min(sel0.y,p.y),w=Math.abs(p.x-sel0.x),h=Math.abs(p.y-sel0.y);
+ ghost.style.left=x*100+'%';ghost.style.top=y*100+'%';
+ ghost.style.width=w*100+'%';ghost.style.height=h*100+'%'});
+wrap.addEventListener('pointerup',e=>{
+ if(!img)return toast('اختر صورة اللوحة أولاً');
+ if(!sel0)return;
+ const p=relPos(e);
+ const x=Math.min(sel0.x,p.x),y=Math.min(sel0.y,p.y),w=Math.abs(p.x-sel0.x),h=Math.abs(p.y-sel0.y);
+ sel0=null;if(ghost){ghost.remove();ghost=null}
+ const tap=w<0.03||h<0.03;
+ const box=tap?null:{x,y,w,h};
+ const px=tap?p.x:x+w/2, py=tap?p.y:y+h/2;
+ if(MKMODE==='link'){const d=byId($('mkSel').value);
+  if(!d)return toast('لا توجد قطع لربطها');
+  d.px=px;d.py=py;d.box=box;renderMarks();toast('تم ربط '+d.tag+' بالصورة')}
+ else{const mods=P.meta.mods||12,rows=P.meta.rows||1;
+  const d={id:'d'+Date.now()+Math.random().toString(36).slice(2,6),cat:'mcb',brand:'أخرى',model:'',
+   poles:2,amp:16,curve:'C',ka:6,ma:30,uc:'275V / 1.5kV',imax:'40kA / 20kA',
+   row:Math.min(rows,Math.floor(py*rows)+1),pos:Math.min(mods,Math.floor(px*mods)+1),
+   mw:box?Math.max(1,Math.round(box.w*mods)):0,load:'',srcs:[],poslbl:'1-0-2',note:'',px,py,box};
+  P.dev.push(d);tag();renderMarks();openSheet(d.id);
+  toast(box?'حُدّدت قطعة بعرض '+d.mw+' وحدة — عرّفها':'أضيفت قطعة — عرّفها')}});
+wrap.addEventListener('pointercancel',()=>{sel0=null;if(ghost){ghost.remove();ghost=null}});
+
+/* ============ 23. مخطط الشوب + DXF ============ */
+let DXF=[];
+const dLine=(x1,y1,x2,y2,l='WIRE')=>DXF.push(['L',x1,y1,x2,y2,l]);
+const dRect=(x,y,w,h,l='PANEL')=>{dLine(x,y,x+w,y,l);dLine(x+w,y,x+w,y+h,l);
+ dLine(x+w,y+h,x,y+h,l);dLine(x,y+h,x,y,l)};
+const dTxt=(x,y,h,t,l='TEXT')=>DXF.push(['T',x,y,h,String(t).replace(/[^\x20-\x7E]/g,'').trim()||'-',l]);
+
+const DCSET=['dcbreaker','dcfuse','dcspd','pv'];
+function isDCchain(d,by){let n=d,g=0;
+ while(n&&g++<30){if(n.cat==='inverter')return false;if(DCSET.includes(n.cat))return true;n=by[(n.srcs||[])[0]]}
+ return false}
+const wireCols=(d,by)=>{const dc=d.cat==='inverter'?false:isDCchain(d,by);
+ if(dc)return['#d32f2f','#111111','#d32f2f','#111111'];
+ return P.meta.sys===3?['#8a5a2b','#1c1f24','#8d949c','#3b82f6']:['#8a5a2b','#3b82f6','#8d949c','#1c1f24']};
+const poly=(pts,c,w=4.6)=>
+ `<polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="#0002"
+   stroke-width="${w+2.4}" stroke-linejoin="round" stroke-linecap="round"/>`+
+ `<polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${c}"
+   stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const term=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="7" fill="#e9edf1" stroke="#5a636c" stroke-width="1.2"/>`+
+ `<circle cx="${x}" cy="${y}" r="4.2" fill="${c||'#2b333c'}"/>`;
+
+function shop(){
+ DXF=[];
+ const S=2.8,MWp=17.5*S,MH=45*S,pad=70,rows=P.meta.rows,mods=P.meta.mods;
+ const LANE=150,topH=170;
+ const W=mods*MWp+pad*2+90,H=topH+rows*(MH+LANE)+150;
+ const rowY=r=>topH+(r-1)*(MH+LANE);
+ const devX=d=>pad+30+(Math.max(1,d.pos)-1)*MWp, devW=d=>Math.max(1,MW(d))*MWp-4;
+ const tX=(d,i)=>devX(d)+devW(d)*(i+.5)/Math.max(1,d.poles);
+ const by={};P.dev.forEach(d=>by[d.id]=d);
+ const inner=P.dev.filter(d=>!CATS[d.cat].ext);
+ const ext=P.dev.filter(d=>['grid','generator','pv','inverter','battery'].includes(d.cat));
+ const kids=id=>P.dev.filter(x=>(x.srcs||[]).includes(id));
+
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <rect width="${W}" height="${H}" fill="#fff"/>`+R(10,10,W-20,H-20,'none','#333',1.4);
+ s+=T(26,38,P.meta.name+' — مخطط الشوب وتوصيل الكابلات',{s:15,w:700,a:'start'})
+  +T(26,56,'الأحمر DC+ · الأسود DC− · البنّي L · الأزرق N · الأخضر PE',{s:9.5,f:'#555',a:'start'});
+
+ // الخزانة ولوحة التركيب
+ const bx=pad-26,bw=mods*MWp+72,byy=topH-58,bh=rows*(MH+LANE)+60;
+ s+=R(bx,byy,bw,bh,'#f0f2f4','#9aa4ad',2,14)+R(bx+10,byy+10,bw-20,bh-20,'#e6eaee','#c2cad1',1.2,10);
+ dRect(bx,H-byy-bh,bw,bh,'PANEL');
+
+ // سكك DIN
+ for(let r=1;r<=rows;r++){const y=rowY(r);
+  s+=R(bx+16,y+MH*.42,bw-32,MH*.16,'#c9d1d8','#aab3bb',1,3)
+   +T(bx+8,y+MH/2,'R'+r,{s:11,w:700,f:'#7a838c',a:'end',m:1});
+  dLine(bx+16,H-(y+MH*.5),bx+bw-16,H-(y+MH*.5),'PANEL')}
+
+ // ===== مداخل الكابلات أعلى =====
+ const gl={};
+ ext.forEach((d,i)=>{const x=pad+50+i*((mods*MWp)/Math.max(1,ext.length));
+  gl[d.id]=x;
+  s+=R(x-26,58,52,26,'#2b333c','#111',1.4,6)+R(x-16,84,32,14,'#3c454f','#111',1.2,3)
+   +T(x,76,d.tag,{s:9.5,w:700,f:'#fff',m:1})
+   +T(x,44,(d.load||CATS[d.cat].ar).slice(0,16),{s:8.5,f:'#333'});
+  dRect(x-26,H-84,52,26,'TERMINAL');dTxt(x-22,H-76,7,d.tag,'TERMINAL')});
+
+ // ===== القطع =====
+ inner.forEach(d=>{const x=devX(d),y=rowY(d.row),w=devW(d),c=CATS[d.cat].c,dk=isDark(c);
+  s+=R(x+2,y+3,w,MH-6,'#e3e8ec','#0003',1,4)
+   +R(x,y,w,MH-6,'#fdfefe','#5a636c',1.5,4)
+   +R(x,y,w,20,c,'#5a636c',1,4)+R(x,y+14,w,6,c,'none',0)
+   +T(x+w/2,y+14.5,d.tag,{s:10,w:700,f:dk?'#fff':'#111',m:1})
+   +T(x+w/2,y+MH*.42,(d.brand==='أخرى'?CATS[d.cat].ar:d.brand).slice(0,12),{s:8,f:'#333'})
+   +T(x+w/2,y+MH*.56,spec(d)||CATS[d.cat].t,{s:10,w:700,m:1})
+   +T(x+w/2,y+MH*.70,(d.model||'').slice(0,14),{s:7,f:'#666'})
+   +T(x+w/2,y+MH+16,(d.load||'').slice(0,Math.max(8,Math.round(w/4.6))),{s:8,f:'#222'});
+  for(let i=0;i<Math.max(1,d.poles);i++){s+=term(tX(d,i),y+30)+term(tX(d,i),y+MH-22)}
+  dRect(x,H-y-(MH-6),w,MH-6,'DEVICE');dTxt(x+4,H-(y+15),8,d.tag,'DEVICE');
+  dTxt(x+4,H-(y+MH*.56),7,spec(d),'DEVICE')});
+
+ // ===== الكابلات بين القطع =====
+ let wn=0;
+ P.dev.forEach(d=>{if(CATS[d.cat].ext)return;
+  (d.srcs||[]).forEach((sid,si)=>{const p=by[sid];if(!p)return;wn++;
+   const cols=wireCols(p,by),np=Math.max(1,d.poles);
+   const off=(wn%6)*9;
+   for(let i=0;i<np;i++){
+    const col=(si>0&&['changeover','ats'].includes(d.cat))?'#b3261e':cols[Math.min(i,cols.length-1)];
+    const x2=tX(d,i),y2=rowY(d.row)+30;
+    let x1,y1,ly;
+    if(CATS[p.cat].ext){x1=(gl[p.id]||pad)+(i-(np-1)/2)*16;y1=98;ly=126+off}
+    else{const pp=Math.max(1,p.poles);x1=tX(p,Math.min(i,pp-1));
+     y1=rowY(p.row)+MH-22;ly=rowY(p.row)+MH+34+off}
+    const up=!CATS[p.cat].ext&&p.row>d.row;
+    let pts;
+    if(up){const ch=bx+22+off;
+     pts=[[x1,y1],[x1,ly],[ch,ly],[ch,rowY(d.row)-30-off],[x2,rowY(d.row)-30-off],[x2,y2]]}
+    else pts=[[x1,y1],[x1,ly],[x2,ly],[x2,y2]];
+    s+=poly(pts,col);
+    for(let k=1;k<pts.length;k++)dLine(pts[k-1][0],H-pts[k-1][1],pts[k][0],H-pts[k][1],'WIRE');
+    s+=term(x1,y1,col)+term(x2,y2,col);
+    if(i===0){const lx=(x1+x2)/2,sz=d.amp?cableFor(d.amp)+'mm²':'';
+     s+=R(lx-27,ly-10,54,17,'#fff','#4a5561',1,4)
+      +T(lx,ly+2.5,'W'+wn+(sz?' '+sz:''),{s:8,w:700,f:'#22303d',m:1});
+     dTxt(lx-24,H-ly,6,'W'+wn+(sz?' '+cableFor(d.amp)+'mm2':''),'WIRE')}}})});
+
+ // ===== كابلات الخروج إلى الأجهزة الخارجية (إنفرتر، بطاريات، محرك) =====
+ ext.filter(x=>(x.srcs||[]).length&&gl[x.id]).forEach((x,ix)=>{
+  (x.srcs||[]).forEach(sid=>{const p=by[sid];if(!p||CATS[p.cat].ext)return;wn++;
+   const cols=wireCols(p,by),pp=Math.max(1,p.poles),chR=bx+bw-20-ix*10;
+   for(let i=0;i<pp;i++){const col=cols[Math.min(i,cols.length-1)];
+    const x1=tX(p,i),y1=rowY(p.row)+MH-22,ly=rowY(p.row)+MH+26+i*7;
+    const gx=gl[x.id]+(i-(pp-1)/2)*16;
+    const pts=[[x1,y1],[x1,ly],[chR,ly],[chR,118+i*6],[gx,118+i*6],[gx,98]];
+    s+=poly(pts,col)+term(x1,y1,col);
+    for(let k=1;k<pts.length;k++)dLine(pts[k-1][0],H-pts[k-1][1],pts[k][0],H-pts[k][1],'WIRE')}
+   const sz=p.amp?cableFor(p.amp)+'mm²':'';
+   s+=R(chR-30,rowY(p.row)+MH+18,58,17,'#fff','#4a5561',1,4)
+    +T(chR-1,rowY(p.row)+MH+30.5,'W'+wn+(sz?' '+sz:''),{s:8,w:700,f:'#22303d',m:1})})});
+
+ // ===== قضيب التأريض =====
+ const gy=topH+rows*(MH+LANE)-LANE+MH+42;
+ const spds=inner.filter(d=>['spd','dcspd'].includes(d.cat));
+ if(spds.length){
+  s+=R(bx+16,gy,bw-32,22,'#1f9c52','#12703a',1.4,5)
+   +T(bx+bw/2,gy+15,'قضيب التأريض  PE  '+P.meta.earth,{s:9.5,w:700,f:'#fff'});
+  dRect(bx+16,H-gy-22,bw-32,22,'TERMINAL');dTxt(bx+22,H-gy-15,8,'PE BAR','TERMINAL');
+  spds.forEach((d,i)=>{const x1=tX(d,Math.max(0,d.poles-1)),y1=rowY(d.row)+MH-22;
+   const ly=rowY(d.row)+MH+14+(i%3)*7,ch=bx+20+i*7,x2=bx+70+i*44;
+   const pts=[[x1,y1],[x1,ly],[ch,ly],[ch,gy-16],[x2,gy-16],[x2,gy]];
+   s+=poly(pts,'#1f9c52',4)+term(x1,y1,'#1f9c52');
+   for(let k=1;k<pts.length;k++)dLine(pts[k-1][0],H-pts[k-1][1],pts[k][0],H-pts[k][1],'WIRE')})}
+
+ // ===== الخرج =====
+ const outs=inner.filter(d=>!kids(d.id).length
+  &&!['fire','fan','socket','pilot','pushbutton','estop','selector','buzzer','terminal','blank','spd','dcspd'].includes(d.cat));
+ const oy=H-108;
+ outs.forEach((d,i)=>{const np=Math.max(1,d.poles),cols=wireCols(d,by);
+  const cx=devX(d)+devW(d)/2;
+  for(let k=0;k<np;k++){const x1=tX(d,k),ly=rowY(d.row)+MH+22+(i%3)*8;
+   const x2=cx+(k-(np-1)/2)*18;
+   s+=poly([[x1,rowY(d.row)+MH-22],[x1,ly],[x2,ly],[x2,oy]],cols[Math.min(k,cols.length-1)])
+    +term(x1,rowY(d.row)+MH-22,cols[Math.min(k,cols.length-1)]);
+   dLine(x1,H-ly,x2,H-ly,'WIRE');dLine(x2,H-ly,x2,H-oy,'WIRE')}
+  s+=`<path d="M${cx-11} ${oy} l11 17 l11 -17 z" fill="#22303d"/>`
+   +T(cx,oy+32+(i%2)*26,(d.load||d.tag).slice(0,16),{s:9,w:700})
+   +T(cx,oy+44+(i%2)*26,isDCchain(d,by)?'DC OUTPUT':'AC OUTPUT',{s:8,f:'#666',m:1});
+  dTxt(cx-20,H-oy-34,8,(isDCchain(d,by)?'DC':'AC')+' OUT '+d.tag,'TERMINAL')});
+
+ s+=titleBlock(W,H,'SHOP-01');
+ dTxt(30,H-40,10,'iCOOL PANEL SHOP DRAWING','TEXT');
+ return s+'</svg>'}
+
+function toDXF(){let o='0\nSECTION\n2\nENTITIES\n';
+ DXF.forEach(e=>{if(e[0]==='L')
+   o+=`0\nLINE\n8\n${e[5]}\n10\n${e[1].toFixed(2)}\n20\n${e[2].toFixed(2)}\n11\n${e[3].toFixed(2)}\n21\n${e[4].toFixed(2)}\n`;
+  else o+=`0\nTEXT\n8\n${e[5]}\n10\n${e[1].toFixed(2)}\n20\n${e[2].toFixed(2)}\n40\n${e[3]}\n1\n${e[4]}\n`});
+ return o+'0\nENDSEC\n0\nEOF\n'}
+$('btnDxf').onclick=()=>{if(!DXF.length)shop();
+ const b=new Blob([toDXF()],{type:'application/dxf'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);
+ a.download=(P.meta.name||'panel')+'.dxf';a.click();toast('تم تصدير DXF — افتحه في أوتوكاد')};
+
+meta();seg();
+/* أزرار التكبير لكل رسم */
+const Z={};
+function zoom(id,f){const el=$(id),svg=el.querySelector('svg');if(!svg)return;
+ const base=+svg.getAttribute('width')||800;
+ if(f===0){Z[id]=1;svg.style.width='100%';svg.style.height='auto';return}
+ Z[id]=Math.min(5,Math.max(.35,(Z[id]||1)*f));
+ svg.style.width=(base*Z[id])+'px';svg.style.height='auto'}
+['faceOut','sldOut','wireOut','shopOut','ladOut'].forEach(id=>{
+ const el=$(id);if(!el)return;const c=document.createElement('div');c.className='zoomer noprint';
+ c.innerHTML='<button>− تصغير</button><button>ملء العرض</button><button>تكبير +</button>';
+ el.parentNode.insertBefore(c,el);
+ c.children[0].onclick=()=>zoom(id,1/1.3);
+ c.children[1].onclick=()=>zoom(id,0);
+ c.children[2].onclick=()=>zoom(id,1.3)});
+
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))
+ navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
